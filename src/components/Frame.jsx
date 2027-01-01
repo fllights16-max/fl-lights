@@ -150,10 +150,13 @@ export function Float() {
       const bottom = innerHeight - margin
       let y = Math.min(bottom, footer.getBoundingClientRect().top - margin)
       // At narrow widths the page gutter cannot hold the full stack.
-      if (innerWidth < 1100) {
+      if (innerWidth < 1100 || loc.pathname !== '/gleamlux') {
         const blocks = Array.from(
           document.querySelectorAll(
-            'main button,main .pill, main .under,main .actions,main .details p,main .sku,main .heroTag,main select, main iframe,main video,main .quickLabel,main .lightControl,main .portalEnter,main .luxCue,main .craftRows,main .book svg,main .chips,main figcaption',
+            (loc.pathname === '/gleamlux'
+              ? ''
+              : 'main .product,main .arches a,main .book,main .compareLine,main .shopTools,main summary,main .galleryFilm,') +
+              'main button,main .pill, main .under,main .actions,main .details p,main .sku,main .heroTag,main select, main iframe,main video,main .quickLabel,main .lightControl,main .portalEnter,main .luxCue,main .craftRows,main .book svg,main .chips,main figcaption',
           ),
         )
           .map((el) => el.getBoundingClientRect())
@@ -213,6 +216,47 @@ export function Float() {
 }
 export function Footer() {
   const { site } = useStudio()
+  if (useLocation().pathname !== '/gleamlux')
+    return (
+      <footer className="houseFooter">
+        <div>
+          <Link to="/" className="display">
+            FL Lights
+          </Link>
+          <p>Mumbai &amp; Surat · Since 2012</p>
+          <a href={'tel:+' + site.whatsapp}>{site.phone}</a>
+          <a href={'mailto:' + site.email}>{site.email}</a>
+        </div>
+        <div>
+          <small>Collections</small>
+          <Link to="/shop">Shop Lighting</Link>
+          <Link to="/gleamlux">Gleamlux Luxury Collection</Link>
+          <Link to="/#catalogues">Lighting Catalogues</Link>
+          <a href={COMMERCIAL_SITE_URL}>Commercial ↗</a>
+        </div>
+        <div>
+          <small>Studio</small>
+          <Link to="/customisation">Customisation</Link>
+          <Link to="/architects">Architects &amp; Designers</Link>
+          <Link to="/about">About FL Lights</Link>
+          <Link to="/contact">Contact Us</Link>
+        </div>
+        <div>
+          <small>Showrooms</small>
+          {['Mumbai', 'Surat'].map((city) => (
+            <Link key={city} to={'/contact?city=' + city}>
+              {city} ↗
+            </Link>
+          ))}
+        </div>
+        <div className="legal">
+          <span>© {new Date().getFullYear()} FL Lights</span>
+          <Link to="/faq">FAQs</Link>
+          <Link to="/privacy-policy">Privacy Policy</Link>
+          <Link to="/terms-and-conditions">Terms &amp; Conditions</Link>
+        </div>
+      </footer>
+    )
   return (
     <footer>
       <div>

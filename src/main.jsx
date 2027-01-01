@@ -10,7 +10,13 @@ import { ease } from './config/siteConfig'
 import { Header, Footer, Float } from './components/Frame'
 import Panels from './components/Panels'
 import Home, { Studio, Trade, Stores, Catalogues } from './pages/Home'
-import { Shop, Product, Document, About, Missing } from './pages/Catalog'
+const catalogPage = (name) =>
+  lazy(() => import('./pages/Catalog').then((module) => ({ default: module[name] })))
+const Shop = catalogPage('Shop'),
+  Product = catalogPage('Product'),
+  Document = catalogPage('Document'),
+  About = catalogPage('About'),
+  Missing = catalogPage('Missing')
 const Gleamlux = lazy(() => import('./pages/Gleamlux'))
 function App() {
   const loc = useLocation(),
@@ -47,7 +53,9 @@ function App() {
     <div className={lux ? 'atelier' : ''}>
       {!lux && <Header />}
       <main>
-        <Suspense fallback={<div className="min-h-screen bg-[#12100f]" />}>
+        <Suspense
+          fallback={<div className={lux ? 'min-h-screen bg-[#12100f]' : 'min-h-screen bg-[#f5f2ec]'} />}
+        >
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/shop" element={<Shop />} />

@@ -1,6 +1,8 @@
+import { ShowroomFilms, Plate, ProjectNotes } from '../components/Editorial'
+import './house.css'
 import { Portal } from '../components/Atmosphere'
 import { useState, useRef, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import {
   ArrowLeft,
@@ -12,11 +14,11 @@ import {
   ExternalLink,
   Ruler,
   FileBox,
-  BadgeIndianRupee,
+  MessagesSquare,
   Star,
-  MapPin,
+  Phone,
 } from 'lucide-react'
-import { asset, image, film, categories, GOOGLE_REVIEWS_URL } from '../config/siteConfig'
+import { asset, image, film, ease, categories, GOOGLE_REVIEWS_URL } from '../config/siteConfig'
 import { useStudio } from '../context'
 import { Card, Fixture, Film, Lines } from '../components/Pieces'
 const num = (i) => String(i + 1).padStart(2, '0')
@@ -51,26 +53,16 @@ function Hero() {
       }}
     >
       <svg className="arcs" viewBox="0 0 900 900" aria-hidden="true">
-        <ellipse cx="460" cy="450" rx="245" ry="340" transform="rotate(-48 460 450)" />
-        <ellipse cx="460" cy="450" rx="256" ry="350" transform="rotate(-46 460 450)" />
-        <ellipse cx="460" cy="450" rx="267" ry="360" transform="rotate(-44 460 450)" />
-        <ellipse cx="460" cy="450" rx="278" ry="370" transform="rotate(-42 460 450)" />
-        <ellipse cx="460" cy="450" rx="289" ry="380" transform="rotate(-40 460 450)" />
-        <ellipse cx="460" cy="450" rx="300" ry="390" transform="rotate(-38 460 450)" />
-        <ellipse cx="460" cy="450" rx="311" ry="400" transform="rotate(-36 460 450)" />
-        <ellipse cx="460" cy="450" rx="322" ry="410" transform="rotate(-34 460 450)" />
-        <ellipse cx="460" cy="450" rx="333" ry="420" transform="rotate(-32 460 450)" />
-        <ellipse cx="460" cy="450" rx="344" ry="430" transform="rotate(-30 460 450)" />
-        <ellipse cx="460" cy="450" rx="355" ry="440" transform="rotate(-28 460 450)" />
-        <ellipse cx="460" cy="450" rx="366" ry="450" transform="rotate(-26 460 450)" />
-        <ellipse cx="460" cy="450" rx="377" ry="460" transform="rotate(-24 460 450)" />
-        <ellipse cx="460" cy="450" rx="388" ry="470" transform="rotate(-22 460 450)" />
-        <ellipse cx="460" cy="450" rx="399" ry="480" transform="rotate(-20 460 450)" />
-        <ellipse cx="460" cy="450" rx="410" ry="490" transform="rotate(-18 460 450)" />
-        <ellipse cx="460" cy="450" rx="421" ry="500" transform="rotate(-16 460 450)" />
-        <ellipse cx="460" cy="450" rx="432" ry="510" transform="rotate(-14 460 450)" />
-        <ellipse cx="460" cy="450" rx="443" ry="520" transform="rotate(-12 460 450)" />
-        <ellipse cx="460" cy="450" rx="454" ry="530" transform="rotate(-10 460 450)" />
+        {Array.from({ length: 6 }, (_, i) => (
+          <ellipse
+            key={i}
+            cx="460"
+            cy="450"
+            rx={280 + i * 20}
+            ry={370 + i * 16}
+            transform={'rotate(' + (-44 + i * 4) + ' 460 450)'}
+          />
+        ))}{' '}
       </svg>
       <Link
         className="heroArt"
@@ -83,15 +75,18 @@ function Hero() {
           <motion.img
             key={h.id}
             alt=""
-            initial={false}
+            initial={reduced ? false : { scale: 1.055, opacity: j === 0 ? 1 : 0 }}
             animate={{ opacity: i === j ? 1 : 0, scale: i === j ? 1 : 1.09 }}
-            transition={{ opacity: { duration: 1 }, scale: { duration: 1.5 } }}
+            transition={{
+              opacity: { duration: 0.95, ease },
+              scale: { duration: i === j ? 7 : 1.3, ease },
+            }}
             src={asset(products.find((x) => x.id === h.id).images[0])}
           />
         ))}
       </Link>
       <div className="heroText">
-        <small className="eyebrow">FL Lights · Decorative Series</small>
+        <small className="eyebrow">Mumbai & Surat / Decorative Lighting</small>
         <h1 key={i}>
           <Lines lines={[s.title, <em>Lighting</em>]} />
         </h1>
@@ -121,7 +116,7 @@ function Hero() {
         <div className="track">
           <i style={{ transform: 'translateX(' + i * 100 + '%)' }} />
         </div>
-        03
+        {num(hero.length - 1)}
         <button
           className="pause"
           aria-label={pause ? 'Play slideshow' : 'Pause slideshow'}
@@ -132,8 +127,8 @@ function Hero() {
       </div>
       <Link className="heroTag" to={'/product/' + p.id}>
         <span>
-          {p.sku}
-          <small>View Product</small>
+          {p.name}
+          <small>View Fixture</small>
         </span>
         <ArrowUpRight />
       </Link>
@@ -144,6 +139,7 @@ function Categories() {
   const { products } = useStudio()
   return (
     <section className="wrap section categories">
+      <small className="eyebrow">01 / The Collection</small>
       <div className="heading">
         <h2>
           Explore By <em>Category</em>
@@ -178,93 +174,129 @@ export function Studio({ full = false }) {
     ref = useRef(),
     [step, set] = useState(0)
   const steps = [
-    ['Sketch & Vision', 'Bring a reference image or floor plan. We start with the shape and placement.'],
-    ['Engineering & Finishes', 'Define the width, drop, finish and light colour for your room.'],
-    ['Bespoke Creation', 'Review the final details with our team before fabrication.'],
+    [
+      'Concept & Architectural Sketch',
+      'Share a sketch or room photograph. We use the furniture plan and ceiling height to set the first dimensions.',
+    ],
+    [
+      'Scale, Drop & Finish Engineering',
+      'Review the canopy width, double-height suspension and a finish matched to your hardware.',
+    ],
+    [
+      'Handcrafted Fixture & Installation',
+      'Confirm the final dimensions, assembly and installation details with our team before fabrication.',
+    ],
   ]
   return (
-    <section className="studio split">
-      <div>
-        <Film
-          src={film(155)}
-          label="From sketch to fixture"
-          poster={image('workshop.jpg')}
-          videoRef={ref}
-          onTimeUpdate={(e) => {
-            const v = e.target
-            if (v.duration) set(Math.min(2, Math.floor((v.currentTime / v.duration) * 3)))
-          }}
-        />
-      </div>
-      <div>
-        <small className="eyebrow">Customisation</small>
-        <h2>
-          Designed For <em>Your Space</em>
-        </h2>
-        {steps.map(([title, copy], i) => (
-          <button
-            key={title}
-            aria-pressed={step === i}
-            className="stage"
-            onClick={() => {
-              const v = ref.current
-              set(i)
-              if (v.duration) v.currentTime = (v.duration * i) / 3 + 0.01
-              v.play().catch(() => {})
+    <>
+      <section className="studio split">
+        <div>
+          <Film
+            src={film(155)}
+            label="From sketch to fixture"
+            poster={image('workshop.jpg')}
+            videoRef={ref}
+            onTimeUpdate={(e) => {
+              const v = e.target
+              if (v.duration) set(Math.min(2, Math.floor((v.currentTime / v.duration) * 3)))
             }}
-          >
-            <span>{num(i)}</span>
-            {title}
+          />
+        </div>
+        <div>
+          <small className="eyebrow">{full ? '01' : '03'} / Customisation</small>
+          <h2>
+            Designed For <em>Your Space</em>
+          </h2>
+          {steps.map(([title, copy], i) => (
+            <button
+              key={title}
+              aria-pressed={step === i}
+              className="stage"
+              onClick={() => {
+                const v = ref.current
+                set(i)
+                if (v.duration) v.currentTime = (v.duration * i) / 3 + 0.01
+                v.play().catch(() => {})
+              }}
+            >
+              <span>{num(i)}</span>
+              {title}
+            </button>
+          ))}
+          <p>{steps[step][1]}</p>
+          <button className="pill light" onClick={() => open({ kind: 'Design Brief' })}>
+            Start a Custom Brief <ArrowUpRight />
           </button>
-        ))}
-        <p>{steps[step][1]}</p>
-        <button className="pill light" onClick={() => open({ kind: 'Design Brief' })}>
-          Build Your Brief <ArrowUpRight />
-        </button>
-        {!full && (
-          <Link className="under ml-5" to="/customisation">
-            Explore
-          </Link>
-        )}
-      </div>
-    </section>
+          {!full && (
+            <Link className="under ml-5" to="/customisation">
+              Explore Customisation
+            </Link>
+          )}
+        </div>
+      </section>
+      {full && <ProjectNotes />}
+    </>
   )
 }
 export function Trade({ full = false }) {
   const { open } = useStudio()
   return (
-    <section className="wrap section trade split">
-      <div>
-        <small className="eyebrow">Trade Programme</small>
-        <h2>
-          For Architects & <em>Interior Designers</em>
-        </h2>
-        {[
-          [Ruler, 'Custom Sizing'],
-          [FileBox, 'IES / CAD Support'],
-          [BadgeIndianRupee, 'Dedicated Project Pricing'],
-        ].map(([Icon, name]) => (
-          <div className="tradeRow" key={name}>
-            <Icon />
-            {name}
+    <>
+      <section className="wrap section trade split">
+        <div>
+          <small className="eyebrow">{full ? '01' : '04'} / Trade Programme</small>
+          <h2>
+            For Architects & <em>Interior Designers</em>
+          </h2>
+          {[
+            [
+              Ruler,
+              'Custom Sizing & Drops',
+              'Coordinate canopy sizes and suspension lengths with your ceiling plan.',
+            ],
+            [FileBox, 'IES / Spec Support', 'Request available photometric files and product drawings.'],
+            [
+              MessagesSquare,
+              'Dedicated Project Consultations',
+              'Review selections and project pricing with our showroom team.',
+            ],
+          ].map(([Icon, name, copy]) => (
+            <div className="tradeRow" key={name}>
+              <Icon />
+              <span>
+                {name}
+                <span>{copy}</span>
+              </span>
+            </div>
+          ))}
+          <button className="under mt-6" onClick={() => open({ kind: 'Size & Ceiling Guide' })}>
+            Chandelier Size & Ceiling-Drop Guide <ArrowUpRight />
+          </button>
+          <div className="linksRow">
+            <button className="pill" onClick={() => open({ kind: 'Trade Inquiry' })}>
+              Request Trade Access <ArrowUpRight />
+            </button>
+            {!full && (
+              <Link className="under" to="/architects">
+                Trade Services <ArrowUpRight />
+              </Link>
+            )}
           </div>
-        ))}
-        <button className="pill mt-6" onClick={() => open({ kind: 'Trade Inquiry' })}>
-          Trade Inquiry <ArrowUpRight />
-        </button>
-      </div>
-      {full ? (
-        <Film
-          label="Architectural lighting"
-          poster={image('architecture.jpg')}
-          src={film('architecture')}
-        />
-      ) : (
-        <Link to="/architects">
-          <img loading="lazy" alt="Architectural lighting" src={image('154.png')} />
-        </Link>
-      )}
-    </section>
+        </div>
+        {full ? (
+          <Film
+            label="Architectural lighting"
+            poster={image('architecture.jpg')}
+            src={film('architecture')}
+          />
+        ) : (
+          <Link to="/architects">
+            <Plate file="154.png" alt="Architectural lighting" />
+          </Link>
+        )}
+      </section>
+      {full && <ProjectNotes trade />}
+    </>
   )
 }
 export function Catalogues() {
@@ -272,11 +304,12 @@ export function Catalogues() {
     [busy, set] = useState('')
   return (
     <section id="catalogues" className="wrap section">
+      <small className="eyebrow">05 / Reference Library</small>
       <h2>
         Lighting <em>Catalogues</em>
       </h2>
       <div className="trio">
-        {site.catalogues.map((c) => (
+        {site.catalogues.map((c, i) => (
           <a
             className="book"
             key={c.title}
@@ -290,8 +323,9 @@ export function Catalogues() {
           >
             <img loading="lazy" alt="" src={asset(c.image)} />
             <div>
-              <small>{busy === c.title ? 'Opening…' : 'View Catalogue'}</small>
+              <small>Edition {num(i)} / FL Lights</small>
               <h3>{c.title}</h3>
+              <span>{busy === c.title ? 'Opening…' : 'View / Download'}</span>
               <ExternalLink />
             </div>
           </a>
@@ -302,12 +336,17 @@ export function Catalogues() {
 }
 function Reviews() {
   const {
-      site: { reviews },
+      site: { reviews: raw },
     } = useStudio(),
+    reviews = raw.filter((r) => r.text),
+    [expanded, expand] = useState(null),
     [i, set] = useState(0),
     [paused, stop] = useState(useReducedMotion()),
     [hold, hover] = useState(false)
-  const advance = (d) => set((x) => (x + d + reviews.length) % reviews.length)
+  const advance = (d) => {
+    expand(null)
+    set((x) => (x + d + reviews.length) % reviews.length)
+  }
   useEffect(() => {
     if (paused || hold) return
     const id = setInterval(() => advance(1), 5500)
@@ -316,6 +355,7 @@ function Reviews() {
   return (
     <section className="reviews section">
       <div className="wrap">
+        <small className="eyebrow">06 / Client Notes</small>
         <div className="heading">
           <h2>
             Google <em>Reviews</em>
@@ -337,23 +377,37 @@ function Reviews() {
             .map((n) => reviews[(i + n) % reviews.length])
             .map((r) => (
               <motion.figure
-                layout="position"
-                key={r.name}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                transition={{ duration: 0.65, ease }}
+                key={i + '-' + r.name}
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
               >
                 <div className="flex gap-1">
                   {Array.from({ length: r.rating }, (_, k) => (
                     <Star size={14} fill="currentColor" key={k} />
                   ))}
                 </div>
-                {r.text ? (
-                  <blockquote>“{r.text}”</blockquote>
-                ) : (
-                  <blockquote>{r.rating} out of 5 on Google</blockquote>
-                )}
+                <blockquote>
+                  {expanded === r.name || r.text.length <= 88
+                    ? '“' + r.text + '”'
+                    : '“' + r.text.slice(0, 88).replace(/\s+\S*$/, '') + '…”'}
+                </blockquote>
                 <figcaption>
-                  {r.name} · {r.date}
+                  {r.name} ·{' '}
+                  {r.city ||
+                    new Date(r.date).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+                  {r.text.length > 88 && (
+                    <button
+                      className="readReview"
+                      aria-expanded={expanded === r.name}
+                      onClick={() => {
+                        stop(true)
+                        expand(expanded === r.name ? null : r.name)
+                      }}
+                    >
+                      {expanded === r.name ? 'Show Less' : 'Read Full Review'}
+                    </button>
+                  )}
                 </figcaption>
               </motion.figure>
             ))}
@@ -365,128 +419,111 @@ function Reviews() {
     </section>
   )
 }
-function ShowroomFilms({ films }) {
-  const [clip, choose] = useState(0)
-  return (
-    <figure className="showroomFilms">
-      <Film
-        key={clip}
-        src={asset(films[clip])}
-        label={'Inside FL Lights · Showroom film ' + (clip + 1)}
-      />
-      <figcaption>
-        <span>Inside FL Lights</span>
-        <div>
-          {films.map((file, i) => (
-            <button
-              key={file}
-              aria-label={'Showroom film ' + (i + 1)}
-              aria-pressed={i === clip}
-              onClick={() => choose(i)}
-            >
-              {num(i)}
-            </button>
-          ))}
-        </div>
-      </figcaption>
-    </figure>
-  )
-}
 export function Stores({ full = false }) {
   const { site, open } = useStudio(),
-    [city, set] = useState('Mumbai')
+    [params] = useSearchParams()
+  const initial = params.get('city') === 'Surat' ? 'Surat' : 'Mumbai'
+  const [city, set] = useState(initial)
+  useEffect(() => set(initial), [initial])
+  const stores = site.stores.filter((s) => s.city === city)
   return (
-    <section className="wrap section" id="stores">
-      <div className="heading">
+    <section className="wrap section visit" id="stores">
+      <ShowroomFilms />
+      <div>
+        <small className="eyebrow">{full ? '01 / Contact FL Lights' : '07 / Mumbai & Surat'}</small>
         <h2>
           Visit Our <em>Showrooms</em>
         </h2>
-        <div className="chips">
+        {full && (
+          <div className="linksRow">
+            <a href={'tel:+' + site.whatsapp}>{site.phone}</a>
+            <a href={'mailto:' + site.email}>{site.email}</a>
+          </div>
+        )}
+        <div className="tabLine" role="group" aria-label="Showroom city">
           {['Mumbai', 'Surat'].map((x) => (
-            <button key={x} aria-pressed={city === x} onClick={() => set(x)}>
+            <button key={x} aria-pressed={x === city} onClick={() => set(x)}>
               {x}
             </button>
           ))}
         </div>
+        {stores.map((s) => (
+          <article key={s.address}>
+            <h3>{s.name}</h3>
+            <p>{s.address}</p>
+            <p>{s.hours || 'Call to confirm opening hours.'}</p>
+            <div className="linksRow">
+              <a className="under" href={s.directions} target="_blank" rel="noopener">
+                Get Directions <ArrowUpRight />
+              </a>
+              <a className="under" href={'tel:+' + site.whatsapp}>
+                Call Showroom <Phone />
+              </a>
+              <button
+                className="under"
+                onClick={() => open({ kind: 'Book A Showroom Visit', store: s })}
+              >
+                Book a Private Visit <ArrowUpRight />
+              </button>
+            </div>
+            <details open={full || undefined}>
+              <summary>Show Map</summary>
+              <iframe title={s.name + ' map'} src={s.map} loading="lazy" />
+            </details>
+          </article>
+        ))}
       </div>
-      {full && (
-        <div className="flex gap-6 flex-wrap mb-6">
-          <a href={'tel:+' + site.whatsapp}>{site.phone}</a>
-          <a href={'mailto:' + site.email}>{site.email}</a>
-        </div>
-      )}
-      <div className="stores">
-        <ShowroomFilms films={site.showroomFilms} />
-        {site.stores
-          .filter((s) => s.city === city)
-          .map((s) => (
-            <article key={s.address}>
-              <div className="storeImage">
-                {s.photo ? (
-                  <img alt={s.name} src={asset(s.photo)} />
-                ) : (
-                  <img loading="lazy" alt="" src={image('201.webp')} />
-                )}
-                <small>
-                  <MapPin size={15} />
-                  {city}
-                </small>
-              </div>
-              <div>
-                <h3>{s.name}</h3>
-                <p>{s.address}</p>
-                <p>{s.hours || 'Please call to confirm visiting hours.'}</p>
-                <div className="flex flex-wrap gap-5 items-center">
-                  <a className="under" target="_blank" rel="noopener" href={s.directions}>
-                    Get Directions <ArrowUpRight />
-                  </a>
-                  <button
-                    className="pill"
-                    onClick={() => open({ kind: 'Book A Showroom Visit', store: s })}
-                  >
-                    Book A Showroom Visit
-                  </button>
-                </div>
-              </div>
-              <iframe loading="lazy" src={s.map} title={s.name + ' map'} />
-            </article>
-          ))}
+    </section>
+  )
+}
+function Featured() {
+  const { products, site } = useStudio(),
+    [filter, choose] = useState('All')
+  const list =
+    filter === 'All'
+      ? site.featured.map((id) => products.find((p) => p.id === id)).filter(Boolean)
+      : products.filter((p) =>
+          filter === 'Lamps' ? ['Floor', 'Table'].includes(p.category) : p.category === filter,
+        )
+  return (
+    <section className="wrap section featured">
+      <small className="eyebrow">02 / The Edit</small>
+      <div className="heading">
+        <h2>
+          Featured <em>Designs</em>
+        </h2>
+        <Link className="under" to="/shop">
+          View All <ArrowUpRight />
+        </Link>
+      </div>
+      <div className="tabLine" role="group" aria-label="Featured designs">
+        {['All', 'Chandeliers', 'Pendants', 'Wall', 'Lamps'].map((name) => (
+          <button key={name} aria-pressed={filter === name} onClick={() => choose(name)}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="cards" key={filter}>
+        {list.slice(0, 4).map((p) => (
+          <Card p={p} key={p.id} />
+        ))}
       </div>
     </section>
   )
 }
 export default function Home() {
-  const { products, site } = useStudio()
   return (
     <>
       <Hero />
       <Link className="luxCue" to="/gleamlux">
-        <span>Looking for Bespoke Statement Chandeliers?</span>
         <strong>
-          Explore Gleamlux — Our Luxury Range <ArrowRight size={17} />
+          Gleamlux — Luxury Collection <ArrowRight size={17} />
         </strong>
       </Link>
       <Categories />
-      <Studio />
-      <section className="wrap section">
-        <div className="heading">
-          <h2>
-            Featured <em>Designs</em>
-          </h2>
-          <Link className="under" to="/shop">
-            View All <ArrowUpRight />
-          </Link>
-        </div>
-        <div className="cards">
-          {site.featured
-            .map((id) => products.find((p) => p.id === id))
-            .filter(Boolean)
-            .map((p) => (
-              <Card p={p} key={p.id} />
-            ))}
-        </div>
-      </section>
+      <Featured />
       <Portal />
+      <Studio />
       <Trade />
       <Catalogues />
       <Reviews />
