@@ -1,18 +1,21 @@
-import { motion, useScroll } from 'motion/react'
+import { FooterLogo, GleamluxLogo } from './Brand'
+import { preview } from '../previews'
+import { SocialLinks } from './Social'
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Search, Heart, Columns2, ChevronDown, Menu, Sparkles } from 'lucide-react'
 import { useStudio } from '../context'
-import { image, asset, categories } from '../config/siteConfig'
+import { image, categories } from '../config/siteConfig'
 function House({ compact = false, mobile = false }) {
   return (
     <div className={compact ? 'house compactLux' : 'house'}>
       <Link className="luxlink" to="/gleamlux">
-        GLEAMLUX<small>LUXURY COLLECTION</small>
+        <GleamluxLogo />
+        <small>LUXURY COLLECTION</small>
       </Link>
       {!mobile && (
         <Link className="housePeek" to="/gleamlux">
-          <img src={image('22.jpg')} alt="Cascade chandelier" />
+          <img src={preview('assets/images/22.jpg')} alt="Cascade chandelier" />
           <span>
             Bespoke Luxury Chandeliers &amp; Statement Pieces by FL Lights
             <small>Enter Luxury Atelier →</small>
@@ -37,9 +40,9 @@ export function Links({ mobile = false }) {
       document.removeEventListener('keydown', close)
     }
   }, [])
-  const [preview, select] = useState(categories[0])
+  const [activeCategory, select] = useState(categories[0])
   const picks = categories.map((c) => products.find((p) => p.category === c)).filter(Boolean)
-  const chosen = picks.find((p) => p.category === preview) || picks[0]
+  const chosen = picks.find((p) => p.category === activeCategory) || picks[0]
   return (
     <nav className={mobile ? 'mobileNav' : 'nav'}>
       <div
@@ -69,7 +72,7 @@ export function Links({ mobile = false }) {
                   to={'/shop?category=' + c}
                   onMouseEnter={() => select(c)}
                   onFocus={() => select(c)}
-                  data-active={preview === c}
+                  data-active={activeCategory === c}
                 >
                   {{
                     Wall: 'Wall Lights',
@@ -88,7 +91,7 @@ export function Links({ mobile = false }) {
                     <img
                       key={p.id}
                       alt=""
-                      src={asset(p.images[0])}
+                      src={preview(p.images[0])}
                       data-category={p.category}
                       aria-hidden={chosen.id !== p.id}
                       onLoad={(e) => e.currentTarget.classList.add('loaded')}
@@ -112,25 +115,29 @@ export function Links({ mobile = false }) {
   )
 }
 export function Header() {
-  const { scrollYProgress } = useScroll()
-  const [small, set] = useState(false),
-    { open, saved, compare, site } = useStudio()
+  const { open, saved, compare, site } = useStudio()
+  const line = useRef(null)
   useEffect(() => {
-    const onScroll = () => set(scrollY > 55)
-    onScroll()
-    window.addEventListener('scroll', onScroll)
-    return () => window.removeEventListener('scroll', onScroll)
+    if (CSS.supports('animation-timeline: scroll()')) return
+    const update = () => {
+      const range = document.documentElement.scrollHeight - innerHeight
+      line.current.style.transform = 'scaleX(' + (range > 0 ? scrollY / range : 0) + ')'
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
   }, [])
   return (
     <>
-      <motion.div aria-hidden="true" className="scrollLine" style={{ scaleX: scrollYProgress }} />
+      <div ref={line} aria-hidden="true" className="scrollLine" />
       <div className="ribbon">
         <a href={'tel:+' + site.whatsapp}>{site.phone}</a>
+        <SocialLinks compact />
         <Link to="/#stores">
           3 Showrooms <span>Mumbai & Surat</span> ↗
         </Link>
       </div>
-      <header className={'top ' + (small ? 'condensed' : '')}>
+      <header className="top">
         <Link to="/" className="brand">
           <img src={image('0.png')} alt="FL Lights" />
         </Link>
@@ -160,35 +167,73 @@ export function Float() {
   const { open, wa, ask, all } = useStudio(),
     loc = useLocation()
   const item = all.find((p) => loc.pathname === '/product/' + p.id)
-  const [offset, set] = useState(0),
-    stack = useRef()
+  const stack = useRef()
   useEffect(() => {
     const footer = document.querySelector('footer')
     let frame
+    const targets = () =>
+      document.querySelectorAll(
+        (loc.pathname === '/gleamlux'
+          ? ''
+          : 'main .network,main .socialTiles,main .product,main .arches,main .book,main .compareLine,main .shopTools,main summary,main .galleryFilm,') +
+          'main button,main .pill, main .under,main .actions,main .details p,main .sku,main .heroTag,main select, main iframe,main video,main .quickLabel,main .lightControl,main .portalEnter,main .luxCue,main .craftRows,main .book svg,main .chips,main figcaption',
+      )
+    // Limit synchronous layout reads to nearby controls, including newly filtered cards.
+    const nearby = new Set()
+    const observer =
+      loc.pathname === '/gleamlux'
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) nearby.add(entry.target)
+                else nearby.delete(entry.target)
+              }
+              watch()
+            },
+            { rootMargin: '100px 0px 180px -85%' },
+          )
+    const tracked = new Set()
+    function syncTargets() {
+      for (const el of tracked) {
+        if (!el.isConnected) {
+          observer.unobserve(el)
+          tracked.delete(el)
+          nearby.delete(el)
+        }
+      }
+      for (const el of targets()) {
+        if (!tracked.has(el)) {
+          tracked.add(el)
+          observer.observe(el)
+        }
+      }
+      watch()
+    }
+    const changes = observer && new MutationObserver(syncTargets)
+    if (changes) {
+      syncTargets()
+      changes.observe(document.querySelector('main'), { childList: true, subtree: true })
+    }
     function measure() {
       const rail = stack.current
       const margin = parseFloat(getComputedStyle(rail).bottom)
       const x = rail.getBoundingClientRect().left - 5
+      const height = rail.offsetHeight
       const bottom = innerHeight - margin
       let y = Math.min(bottom, footer.getBoundingClientRect().top - margin)
       // At narrow widths the page gutter cannot hold the full stack.
       if (innerWidth < 1100 || loc.pathname !== '/gleamlux') {
-        const blocks = Array.from(
-          document.querySelectorAll(
-            (loc.pathname === '/gleamlux'
-              ? ''
-              : 'main .product,main .arches,main .book,main .compareLine,main .shopTools,main summary,main .galleryFilm,') +
-              'main button,main .pill, main .under,main .actions,main .details p,main .sku,main .heroTag,main select, main iframe,main video,main .quickLabel,main .lightControl,main .portalEnter,main .luxCue,main .craftRows,main .book svg,main .chips,main figcaption',
-          ),
-        )
+        const blocks = Array.from(observer ? nearby : targets())
           .map((el) => el.getBoundingClientRect())
           .filter((r) => r.right > x && r.top < y + 6 && r.bottom > 70)
           .sort((a, b) => b.top - a.top)
-        for (const r of blocks)
-          if (r.bottom >= y - rail.offsetHeight - 6 && r.top <= y + 6) y = r.top - 9
+        for (const r of blocks) if (r.bottom >= y - height - 6 && r.top <= y + 6) y = r.top - 9
       }
-      rail.style.visibility = y < rail.offsetHeight + 85 ? 'hidden' : 'visible'
-      set(Math.max(0, bottom - y))
+      const visibility = y < height + 85 ? 'hidden' : 'visible'
+      const transform = 'translateY(-' + Math.max(0, bottom - y) + 'px)'
+      if (rail.style.visibility !== visibility) rail.style.visibility = visibility
+      if (rail.style.transform !== transform) rail.style.transform = transform
     }
     function watch() {
       cancelAnimationFrame(frame)
@@ -199,6 +244,8 @@ export function Float() {
     window.addEventListener('scroll', watch)
     window.addEventListener('resize', watch)
     return () => {
+      changes?.disconnect()
+      observer?.disconnect()
       ro.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', watch)
@@ -206,7 +253,7 @@ export function Float() {
     }
   }, [loc])
   return (
-    <div ref={stack} className="floatStack" style={{ transform: 'translateY(-' + offset + 'px)' }}>
+    <div ref={stack} className="floatStack">
       <button title="Ask Lumi" aria-label="Ask Lumi" onClick={() => open({ kind: 'Ask Lumi' })}>
         <Sparkles size={19} />
         <span>Ask Lumi</span>
@@ -214,7 +261,7 @@ export function Float() {
       <a
         aria-label="WhatsApp"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
         href={
           item
             ? ask(item)
@@ -242,9 +289,7 @@ export function Footer() {
     return (
       <footer className="houseFooter">
         <div>
-          <Link to="/" className="display">
-            FL Lights
-          </Link>
+          <FooterLogo />
           <p>Mumbai &amp; Surat · Since 2005</p>
           <a href={'tel:+' + site.whatsapp}>{site.phone}</a>
           <a href={'mailto:' + site.email}>{site.email}</a>
@@ -270,6 +315,7 @@ export function Footer() {
             </Link>
           ))}
         </div>
+        <SocialLinks />
         <div className="legal">
           <span>© {new Date().getFullYear()} FL Lights</span>
           <Link to="/faq">FAQs</Link>
@@ -281,9 +327,7 @@ export function Footer() {
   return (
     <footer>
       <div>
-        <Link to="/" className="display">
-          FL Lights
-        </Link>
+        <FooterLogo />
         <p>Mumbai & Surat · Since 2005</p>
       </div>
       <div>

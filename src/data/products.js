@@ -5,7 +5,7 @@ export const products = [
     name: 'Aria Pendant',
     type: 'Hanging Light',
     category: 'Pendants',
-    description: 'A warm column of light framed by layers of sculpted glass.',
+    description: '',
     specs: {},
     images: [
       'assets/images/38.jpg',
@@ -21,7 +21,7 @@ export const products = [
     name: 'Cascade Chandelier',
     type: 'Chandelier',
     category: 'Chandeliers',
-    description: 'A cascade of individual lights suspended at different heights.',
+    description: '',
     specs: {},
     images: [
       'assets/images/22.jpg',
@@ -37,7 +37,7 @@ export const products = [
     name: 'Halo Wall Light',
     type: 'Wall Light',
     category: 'Wall',
-    description: 'A textured glass globe with a warm metallic finish.',
+    description: '',
     specs: {},
     images: [
       'assets/images/46.jpg',

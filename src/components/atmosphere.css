@@ -313,7 +313,6 @@
   font-size: 11px;
   margin-top: 9px;
 }
-.guideLink,
 .designerLinks button {
   display: inline-flex;
   gap: 9px;
@@ -322,38 +321,8 @@
   font-size: 13px;
   border-bottom: 1px solid currentColor;
 }
-.measurements {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.measurements label:last-child:nth-child(4) {
-  grid-column: span 2;
-}
-.measurements label,
-.sizing p,
-.sizing a,
 .mood label {
   font-size: 12px;
-}
-.sizing a {
-  text-decoration: underline;
-}
-.diagram {
-  width: 100%;
-  background: #efe9e0;
-  color: #40352c;
-  margin: 6px 0 16px;
-  stroke-width: 1.15;
-}
-.sizing dl > div {
-  display: flex;
-  justify-content: space-between;
-  padding: 9px 0;
-  border-bottom: 1px solid #b696686e;
-}
-.sizing dd {
-  font-weight: 650;
 }
 .mood section {
   margin-bottom: 22px;
@@ -413,12 +382,6 @@
   }
   .portalEnter {
     gap: 20px;
-  }
-  .measurements {
-    gap: 6px;
-  }
-  .measurements input {
-    padding: 10px;
   }
 }
 @media (max-width: 360px) {

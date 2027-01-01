@@ -8,7 +8,6 @@ import './style.css'
 import { Provider, useStudio } from './context'
 import { ease } from './config/siteConfig'
 import { Header, Footer, Float } from './components/Frame'
-import Panels from './components/Panels'
 import Home, { Studio, Trade, Stores, Catalogues } from './pages/Home'
 const catalogPage = (name) =>
   lazy(() => import('./pages/Catalog').then((module) => ({ default: module[name] })))
@@ -17,13 +16,14 @@ const Shop = catalogPage('Shop'),
   Document = catalogPage('Document'),
   About = catalogPage('About'),
   Missing = catalogPage('Missing')
+const Panels = lazy(() => import('./components/Panels'))
 const Gleamlux = lazy(() => import('./pages/Gleamlux'))
 function App() {
   const loc = useLocation(),
     lux = loc.pathname === '/gleamlux'
-  const { open } = useStudio()
+  const { open, panel } = useStudio()
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    if (!lux || matchMedia('(prefers-reduced-motion:reduce)').matches) return
     const lenis = new Lenis({
       autoRaf: true,
       anchors: true,
@@ -31,7 +31,7 @@ function App() {
       easing: (t) => 1 - Math.pow(1 - t, 5),
     })
     return () => lenis.destroy()
-  }, [])
+  }, [lux])
   useEffect(() => {
     open(null)
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -90,7 +90,11 @@ function App() {
       </main>
       <Float />
       <Footer />
-      <Panels />
+      {panel && (
+        <Suspense fallback={null}>
+          <Panels />
+        </Suspense>
+      )}
     </div>
   )
 }

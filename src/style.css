@@ -1757,3 +1757,45 @@ footer {
     min-height: 320px;
   }
 }
+
+/* Brand marks shared by both headers and footers. */
+/* Keep the thin strokes legible when the artwork is reduced to navigation size. */
+.luxSignature,
+.luxSymbol {
+  filter: brightness(0.61) contrast(5);
+}
+.luxSignature {
+  width: clamp(116px, 9vw, 146px);
+  height: auto;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+.compactLux .luxSignature {
+  width: clamp(92px, 26vw, 120px);
+}
+.wordmark:has(.luxSymbol) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.luxSymbol {
+  width: 1.32em;
+  height: 1.32em;
+  border-radius: 50%;
+  overflow: hidden;
+}
+@media (max-width: 345px) {
+  .bridge .wordmark:has(.luxSymbol) {
+    font-size: 14px;
+    gap: 3px;
+  }
+}
+footer a.footerMark {
+  display: block;
+  width: fit-content;
+  margin: 0 0 14px;
+}
+.footerMark img {
+  width: clamp(70px, 6vw, 88px);
+  height: auto;
+}

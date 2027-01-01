@@ -1,4 +1,11 @@
 export const siteContent = {
+  instagramFeed: [
+    { image: 'assets/images/22.jpg', alt: 'Cascade chandelier in a living room' },
+    { image: 'assets/images/38.jpg', alt: 'Aria pendant in ribbed glass' },
+    { image: 'assets/images/201.webp', alt: 'Chandeliers on display at FL Lights' },
+    { image: 'assets/images/187.png', alt: 'Globe chandelier over a dining table' },
+    { image: 'assets/images/50.jpg', alt: 'Disc pendant against dark timber' },
+  ],
   showroomFilms: [
     'assets/videos/156.mp4',
     'assets/videos/157.mp4',
@@ -127,7 +134,8 @@ export const siteContent = {
     },
     {
       url: 'https://drive.google.com/file/d/1X9417DCtPHJzWFF2IYJhJx4oIN47LZvH/view?usp=drive_link',
-      title: 'Interior Lighting',
+      title: 'Exterior Lighting',
+      subtitle: 'Exterior Collection',
       image: 'assets/images/214.webp',
     },
     {

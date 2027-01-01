@@ -1,9 +1,19 @@
+import { preview } from '../previews'
+import { SocialLinks, InstagramShowcase } from '../components/Social'
 import { ShowroomFilms, Plate, ProjectNotes } from '../components/Editorial'
 import './house.css'
 import { Portal } from '../components/Atmosphere'
 import { useState, useRef, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { motion, useReducedMotion } from 'motion/react'
+import {
+  motion,
+  useReducedMotion,
+  useInView,
+  useMotionValue,
+  useTransform,
+  useAnimationFrame,
+  animate,
+} from 'motion/react'
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,7 +28,7 @@ import {
   Star,
   Phone,
 } from 'lucide-react'
-import { asset, image, film, ease, categories, GOOGLE_REVIEWS_URL } from '../config/siteConfig'
+import { image, film, ease, categories, GOOGLE_REVIEWS_URL } from '../config/siteConfig'
 import { useStudio } from '../context'
 import { Card, Fixture, Film, Lines } from '../components/Pieces'
 const num = (i) => String(i + 1).padStart(2, '0')
@@ -34,16 +44,19 @@ function Hero() {
     touch = useRef()
   const s = hero[i],
     p = products.find((x) => x.id === s.id)
+  const heroRef = useRef(null)
+  const inView = useInView(heroRef)
   const step = (d) => set((x) => (x + d + hero.length) % hero.length)
   useEffect(() => {
-    if (pause || hold) return
+    if (!inView || pause || hold) return
     const timer = setInterval(() => {
       if (!document.hidden && !document.querySelector('dialog[open]')) step(1)
     }, 5500)
     return () => clearInterval(timer)
-  }, [i, pause, hold])
+  }, [i, pause, hold, inView])
   return (
     <section
+      ref={heroRef}
       className="hero"
       data-scene={i}
       onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
@@ -81,7 +94,9 @@ function Hero() {
               opacity: { duration: 0.95, ease },
               scale: { duration: i === j ? 7 : 1.3, ease },
             }}
-            src={asset(products.find((x) => x.id === h.id).images[0])}
+            fetchPriority={j === 0 ? 'high' : 'low'}
+            decoding="async"
+            src={preview(products.find((x) => x.id === h.id).images[0], 1440)}
           />
         ))}
       </Link>
@@ -152,7 +167,7 @@ function Categories() {
         {categories.map((c) => (
           <Link key={c} to={'/shop?category=' + c}>
             <div>
-              <Fixture p={products.find((p) => p.category === c)} />
+              <Fixture source={preview} p={products.find((p) => p.category === c)} />
             </div>
             <h3>
               {{
@@ -269,9 +284,6 @@ export function Trade({ full = false }) {
               </span>
             </div>
           ))}
-          <button className="under mt-6" onClick={() => open({ kind: 'Size & Ceiling Guide' })}>
-            Chandelier Size & Ceiling-Drop Guide <ArrowUpRight />
-          </button>
           <div className="linksRow">
             <button className="pill" onClick={() => open({ kind: 'Trade Inquiry' })}>
               Request Trade Access <ArrowUpRight />
@@ -321,9 +333,11 @@ export function Catalogues() {
               setTimeout(() => set(''), 1600)
             }}
           >
-            <img loading="lazy" alt="" src={asset(c.image)} />
+            <img loading="lazy" alt="" decoding="async" src={preview(c.image)} />
             <div>
-              <small>Edition {num(i)} / FL Lights</small>
+              <small>
+                Edition {num(i)} / {c.subtitle || 'FL Lights'}
+              </small>
               <h3>{c.title}</h3>
               <span>{busy === c.title ? 'Opening…' : 'View / Download'}</span>
               <ExternalLink />
@@ -334,26 +348,87 @@ export function Catalogues() {
     </section>
   )
 }
-function Reviews() {
-  const {
-      site: { reviews: raw },
-    } = useStudio(),
-    reviews = raw.filter((r) => r.text),
-    [expanded, expand] = useState(null),
-    [i, set] = useState(0),
-    [paused, stop] = useState(useReducedMotion()),
-    [hold, hover] = useState(false)
-  const advance = (d) => {
-    expand(null)
-    set((x) => (x + d + reviews.length) % reviews.length)
-  }
-  useEffect(() => {
-    if (paused || hold) return
-    const id = setInterval(() => advance(1), 5500)
-    return () => clearInterval(id)
-  }, [paused, hold])
+
+function ReviewCard({ r, index, count, position, expanded, expand, stop, goTo }) {
+  // Re-enter from the right only after the whole card clears the left edge.
+  const x = useTransform(
+    position,
+    (offset) => (((((index - offset + 1) % count) + count) % count) - 1) * 100 + '%',
+  )
   return (
-    <section className="reviews section">
+    <motion.figure style={{ x }}>
+      <div className="flex gap-1">
+        {Array.from({ length: r.rating }, (_, k) => (
+          <Star size={14} fill="currentColor" key={k} />
+        ))}
+      </div>
+      <blockquote>
+        {expanded === r.name || r.text.length <= 88
+          ? '“' + r.text + '”'
+          : '“' + r.text.slice(0, 88).replace(/\s+\S*$/, '') + '…”'}
+      </blockquote>
+      <figcaption>
+        {r.name} ·{' '}
+        {r.city ||
+          new Date(r.date).toLocaleDateString('en-IN', {
+            month: 'short',
+            year: 'numeric',
+          })}
+        {r.text.length > 88 && (
+          <button
+            className="readReview"
+            aria-expanded={expanded === r.name}
+            onClick={() => {
+              stop(true)
+              if (expanded !== r.name) goTo(index)
+              expand(expanded === r.name ? null : r.name)
+            }}
+          >
+            {expanded === r.name ? 'Show Less' : 'Read Full Review'}
+          </button>
+        )}
+      </figcaption>
+    </motion.figure>
+  )
+}
+function ReviewClock({ position, count }) {
+  useAnimationFrame((_, delta) => {
+    if (!position.isAnimating()) position.set((position.get() + Math.min(delta, 60) / 11500) % count)
+  })
+  return null
+}
+function Reviews() {
+  const { site } = useStudio()
+  const reviews = site.reviews.filter((r) => r.text)
+  const count = reviews.length
+  const [expanded, expand] = useState(null),
+    [i, set] = useState(0)
+  const reduce = useReducedMotion()
+  const [paused, stop] = useState(Boolean(reduce)),
+    [hold, hover] = useState(false)
+  const position = useMotionValue(0)
+  const viewport = useRef(null)
+  const visible = useInView(viewport)
+  useEffect(
+    () =>
+      position.on('change', (value) => {
+        const current = ((Math.round(value) % count) + count) % count
+        if (current !== i) set(current)
+      }),
+    [position, i, count],
+  )
+
+  function goTo(n) {
+    const current = position.get()
+    const target = n + Math.round((current - n) / count) * count
+    animate(position, target, { duration: reduce ? 0 : 0.62, ease })
+  }
+  function advance(step) {
+    expand(null)
+    goTo(i + step)
+  }
+  return (
+    <section className="reviews section" aria-label="Google Reviews">
       <div className="wrap">
         <small className="eyebrow">06 / Client Notes</small>
         <div className="heading">
@@ -372,45 +447,36 @@ function Reviews() {
             </button>
           </div>
         </div>
-        <div className="trio" onMouseEnter={() => hover(true)} onMouseLeave={() => hover(false)}>
-          {[0, 1, 2]
-            .map((n) => reviews[(i + n) % reviews.length])
-            .map((r) => (
-              <motion.figure
-                transition={{ duration: 0.65, ease }}
-                key={i + '-' + r.name}
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-              >
-                <div className="flex gap-1">
-                  {Array.from({ length: r.rating }, (_, k) => (
-                    <Star size={14} fill="currentColor" key={k} />
-                  ))}
-                </div>
-                <blockquote>
-                  {expanded === r.name || r.text.length <= 88
-                    ? '“' + r.text + '”'
-                    : '“' + r.text.slice(0, 88).replace(/\s+\S*$/, '') + '…”'}
-                </blockquote>
-                <figcaption>
-                  {r.name} ·{' '}
-                  {r.city ||
-                    new Date(r.date).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
-                  {r.text.length > 88 && (
-                    <button
-                      className="readReview"
-                      aria-expanded={expanded === r.name}
-                      onClick={() => {
-                        stop(true)
-                        expand(expanded === r.name ? null : r.name)
-                      }}
-                    >
-                      {expanded === r.name ? 'Show Less' : 'Read Full Review'}
-                    </button>
-                  )}
-                </figcaption>
-              </motion.figure>
-            ))}
+
+        <div
+          className="reviewViewport"
+          ref={viewport}
+          onPointerEnter={(e) => {
+            if (e.pointerType === 'mouse') hover(true)
+          }}
+          onPointerLeave={() => hover(false)}
+          onPointerDown={(e) => {
+            if (e.pointerType === 'touch') hover(true)
+          }}
+          onPointerUp={(e) => {
+            if (e.pointerType === 'touch') hover(false)
+          }}
+          onPointerCancel={() => hover(false)}
+        >
+          {visible && !paused && !hold && count > 1 && <ReviewClock position={position} count={count} />}
+          {reviews.map((r, index) => (
+            <ReviewCard key={r.name} {...{ r, index, count, position, expanded, expand, stop, goTo }} />
+          ))}
+        </div>
+        <div className="reviewDots" role="group" aria-label="Choose a review">
+          {reviews.map((r, n) => (
+            <button
+              key={r.name}
+              aria-label={'Show review ' + (n + 1) + ' of ' + reviews.length}
+              aria-pressed={i === n}
+              onClick={() => advance(n - i)}
+            />
+          ))}
         </div>
         <a className="under mt-8" href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener">
           View On Google <ArrowUpRight />
@@ -472,6 +538,7 @@ export function Stores({ full = false }) {
             </details>
           </article>
         ))}
+        <SocialLinks />
       </div>
     </section>
   )
@@ -527,6 +594,7 @@ export default function Home() {
       <Trade />
       <Catalogues />
       <Reviews />
+      <InstagramShowcase />
       <Stores />
     </>
   )

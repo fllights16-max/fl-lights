@@ -39,7 +39,7 @@
     background: var(--bronze);
   }
   .pill {
-    border-radius: 3px;
+    border-radius: 999px;
     letter-spacing: 0.015em;
     font-weight: 500;
     transition:
@@ -80,9 +80,20 @@
     color: #efe4d4;
   }
   .top {
-    background: #f5f2ecf0;
+    background: #f5f2ec;
     padding-inline: 4.2vw;
-    backdrop-filter: blur(24px);
+    backdrop-filter: none;
+    transition: none;
+  }
+  /* Let the top gutter scroll away without resizing the document on each frame. */
+  @media (min-width: 721px) {
+    .top {
+      top: -12px;
+      padding-top: 12px;
+    }
+    .brand img {
+      height: 56px;
+    }
   }
   .nav {
     gap: clamp(13px, 1.5vw, 35px);
@@ -361,10 +372,31 @@
   .arcs {
     opacity: 0.19;
   }
-  .pager button {
-    border: 0;
-    border-radius: 0;
+  .pager button,
+  .reviews .heading button {
+    display: grid;
+    place-items: center;
+    border: 1px solid #f5f2ec66;
+    border-radius: 50%;
+    height: 38px;
+    width: 38px;
+    padding: 0;
+    transition:
+      background 0.35s var(--ease),
+      color 0.35s var(--ease);
   }
+  .reviews .heading button svg {
+    width: 17px;
+    height: 17px;
+  }
+  @media (max-width: 720px) {
+    .pager button,
+    .reviews .heading button {
+      width: 33px;
+      height: 33px;
+    }
+  }
+
   .pager .track {
     width: clamp(70px, 9vw, 180px);
     height: 1px;
@@ -488,7 +520,7 @@
     }
   }
   .product .actions button {
-    border-radius: 3px;
+    border-radius: 50%;
   }
   .portalText h2 {
     font-size: clamp(52px, 5.4vw, 100px);
@@ -836,10 +868,7 @@
     display: block;
     margin-bottom: 22px;
   }
-  .houseFooter .display {
-    font-size: 52px;
-    margin: 0;
-  }
+
   .legal {
     grid-column: 1/-1;
     display: flex;
@@ -899,12 +928,7 @@
       width: 100%;
       border: 0;
     }
-    .reviews .trio {
-      grid-template-columns: 1fr 1fr;
-    }
-    .reviews figure:nth-child(3) {
-      display: none;
-    }
+
     .heroText p {
       font-size: 14px;
     }
@@ -985,12 +1009,7 @@
     .reviews {
       padding-block: 46px;
     }
-    .reviews .trio {
-      grid-template-columns: 1fr;
-    }
-    .reviews figure:nth-child(2) {
-      display: none;
-    }
+
     .reviews .heading {
       gap: 14px;
     }
@@ -1087,5 +1106,20 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes readingProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .scrollLine {
+    animation: readingProgress linear both;
+    animation-timeline: scroll(root block);
   }
 }

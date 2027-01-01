@@ -1,3 +1,4 @@
+import { GleamluxLogo } from '../components/Brand'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react'
@@ -127,7 +128,7 @@ function Viewing({ children }) {
   )
 }
 
-import { Atmosphere, GuideLink } from '../components/Atmosphere'
+import { Atmosphere } from '../components/Atmosphere'
 const studies = [
   [
     'Mouth-Blown & Fluted Glass',
@@ -238,7 +239,21 @@ export default function Gleamlux() {
           <ArrowLeft size={17} /> FL Lights
         </Link>
         <Link className="wordmark" to="/gleamlux">
-          GLEAMLUX
+          <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+            <defs>
+              {/* Map the original artwork's ink coverage to a single ivory tone. */}
+              <filter id="ivorySignature" colorInterpolationFilters="sRGB">
+                <feColorMatrix
+                  values="0 0 0 0 0.98
+                          0 0 0 0 0.96
+                          0 0 0 0 0.92
+                          -1.4 -2.2 -1.4 4.88 0"
+                />
+              </filter>
+            </defs>
+          </svg>
+          <GleamluxLogo symbol />
+          <GleamluxLogo />
         </Link>
         <Viewing>Private Viewing</Viewing>
       </header>
@@ -274,7 +289,6 @@ export default function Gleamlux() {
             </h2>
           </div>
           <div className="designerLinks">
-            <GuideLink />
             <button onClick={() => open({ kind: 'Project Selection / Moodboard' })}>
               <Heart size={16} /> Moodboard ({saved.length})
             </button>
@@ -310,7 +324,11 @@ export default function Gleamlux() {
           Atelier <em>Films</em>
         </h2>
         <div className="films">
-          <img loading="lazy" src={asset(site.gleamluxConfig.heroImage)} alt={site.gleamluxConfig.heroAlt} />
+          <img
+            loading="lazy"
+            src={asset(site.gleamluxConfig.heroImage)}
+            alt={site.gleamluxConfig.heroAlt}
+          />
           <img loading="lazy" src={image('184.png')} alt="Sculpted glass pendants" />
           <img loading="lazy" src={image('187.png')} alt="Cluster chandelier above a dining table" />
           <img loading="lazy" src={image('191.png')} alt="Suspended glass globes" />

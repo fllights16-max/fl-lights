@@ -1,6 +1,7 @@
+import { preview } from '../previews'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Ruler } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useStudio } from '../context'
 import { asset } from '../config/siteConfig'
 import './atmosphere.css'
@@ -14,7 +15,7 @@ const positions = {
   Floor: '48% 47%',
   Ceiling: '50% 22%',
 }
-export function Atmosphere({ p, initial = 0, hero = false }) {
+export function Atmosphere({ p, initial = 0, hero = false, optimized = hero }) {
   const [level, set] = useState(initial)
   const warmth = Math.min(level / 200, 1),
     dimming = Math.max(0, (level - 200) / 100)
@@ -28,7 +29,12 @@ export function Atmosphere({ p, initial = 0, hero = false }) {
   return (
     <div className="atmosphere" style={style}>
       <div className="ambience">
-        <img loading={hero ? 'eager' : 'lazy'} src={asset(p.images[0])} alt={p.name} />
+        <img
+          loading={hero ? 'eager' : 'lazy'}
+          decoding="async"
+          src={optimized ? preview(p.images[0], 1440) : asset(p.images[0])}
+          alt={p.name}
+        />
       </div>
       <div className="lightControl">
         <div>
@@ -57,15 +63,6 @@ export function Atmosphere({ p, initial = 0, hero = false }) {
     </div>
   )
 }
-export function GuideLink() {
-  const { open } = useStudio()
-  return (
-    <button className="guideLink" onClick={() => open({ kind: 'Size & Ceiling Guide' })}>
-      <Ruler size={17} />
-      Size &amp; Ceiling Guide
-    </button>
-  )
-}
 export function Portal() {
   const { lux } = useStudio()
   const picks = [...new Set([...lux.filter((p) => p.isFeatured), ...lux])].slice(0, 3)
@@ -74,7 +71,7 @@ export function Portal() {
   return (
     <section className="portal">
       <div className="portalScene">
-        <Atmosphere p={picks[index]} initial={100} />
+        <Atmosphere optimized p={picks[index]} initial={100} />
       </div>
       <div className="portalText">
         <small>Gleamlux / Luxury Collection</small>
@@ -96,7 +93,7 @@ export function Portal() {
               }}
             >
               <span>
-                <img loading="lazy" src={asset(p.images[1])} alt="" />
+                <img loading="lazy" src={preview(p.images[1])} alt="" />
               </span>
               {p.name}
             </button>

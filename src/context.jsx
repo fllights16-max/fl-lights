@@ -1,3 +1,4 @@
+import { missingSpecs } from './services/catalogService'
 import { createContext, useContext, useEffect, useState } from 'react'
 import { asFixture, getSiteContent, getProducts, getGleamluxProducts } from './services/catalogService'
 const Studio = createContext(null)
@@ -51,9 +52,12 @@ export function Provider({ children }) {
   }
   const wa = (text = 'I would like help choosing a light.') =>
     'https://wa.me/' + data.site.whatsapp + '?text=' + encodeURIComponent('Hello FL Lights!\n' + text)
-  const ask = (p) =>
-    wa(
-      'Please share pricing, availability and delivery time for ' +
+  const ask = (p) => {
+    const missing = missingSpecs(p)
+    return wa(
+      'Please share ' +
+        (missing.length ? missing.join(', ').toLowerCase() + ', ' : '') +
+        'pricing, availability and delivery time for ' +
         p.name +
         ' · ' +
         p.type +
@@ -63,6 +67,7 @@ export function Provider({ children }) {
           ? '\n' + location.origin + import.meta.env.BASE_URL + 'product/' + p.id
           : ''),
     )
+  }
   return (
     <Studio.Provider
       value={{ ...data, panel, open, wa, ask, saved, favourite, compare, pair, compareItem }}

@@ -1,9 +1,10 @@
+import { preview } from '../previews'
 import { useRef, useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { Play, Pause, Volume2, VolumeX, ArrowUpRight } from 'lucide-react'
 import { useStudio } from '../context'
-import { asset, image, ease } from '../config/siteConfig'
+import { asset, ease } from '../config/siteConfig'
 
 export function Plate({ file, alt }) {
   const frame = useRef(null),
@@ -13,7 +14,9 @@ export function Plate({ file, alt }) {
   return (
     <div ref={frame} className="plate">
       <motion.img
-        src={image(file)}
+        loading="lazy"
+        decoding="async"
+        src={preview('assets/images/' + file, 1440)}
         alt={alt}
         initial={reduce ? false : { clipPath: 'inset(0 0 90% 0)' }}
         whileInView={{ clipPath: 'inset(0 0 0% 0)' }}
@@ -62,7 +65,7 @@ export function ShowroomFilms() {
         muted={muted}
         playsInline
         loop
-        preload="metadata"
+        preload="none"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />

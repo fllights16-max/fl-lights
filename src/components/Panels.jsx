@@ -1,4 +1,6 @@
-import { Moodboard, SizeGuide } from './Planning'
+import { productSpecs, missingSpecs } from '../services/catalogService'
+import { preview } from '../previews'
+import { Moodboard } from './Planning'
 import { suggest } from '../services/lumi'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -34,7 +36,7 @@ function SearchHit({ p, query }) {
   return (
     <Link className="hit" to={'/product/' + p.id}>
       <img
-        src={asset(p.images[0])}
+        src={preview(p.images[0])}
         alt=""
         loading="lazy"
         onLoad={(e) => e.currentTarget.classList.add('loaded')}
@@ -85,10 +87,11 @@ function Find() {
   )
 }
 function Comparison() {
-  const { compare, all, pair, wa, panel } = useStudio()
+  const { compare, all, pair, wa, panel, ask } = useStudio()
   const items = compare.map((id) => all.find((p) => p.id === id)).filter(Boolean)
   const message =
-    'Please quote for these lights:\n' + items.map((p) => p.name + ' · ' + p.sku).join('\n')
+    'Please share the specifications and pricing for these lights:\n' +
+    items.map((p) => p.name + ' · ' + p.sku).join('\n')
   return (
     <>
       <>
@@ -125,13 +128,23 @@ function Comparison() {
                       <br />
                       {p.sku}
                     </p>
-                    {[...new Set(items.flatMap((t) => Object.keys(t.specs)))].map((k) => (
+                    {[...new Set(items.flatMap((t) => Object.keys(productSpecs(t))))].map((k) => (
                       <p key={k}>
                         {k}
                         <br />
-                        {p.specs[k] || 'Ask showroom'}
+                        {productSpecs(p)[k] ?? '—'}
                       </p>
                     ))}
+                    {!!missingSpecs(p).length && (
+                      <a
+                        className="block underline mb-3"
+                        href={ask(p)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Ask for details on WhatsApp
+                      </a>
+                    )}
                     <button onClick={() => pair(compare.filter((x) => x !== p.id))}>Remove</button>
                   </>
                 )}
@@ -150,7 +163,7 @@ function Comparison() {
       </>
 
       {!!items.length && (
-        <a className="pill mt-5" href={wa(message)} target="_blank" rel="noopener">
+        <a className="pill mt-5" href={wa(message)} target="_blank" rel="noopener noreferrer">
           WhatsApp Quote <ArrowUpRight />
         </a>
       )}
@@ -329,8 +342,6 @@ export default function Panels() {
           <Lumi />
         ) : kind === 'Quick View' ? (
           <Detail p={panel.p} quick />
-        ) : kind === 'Size & Ceiling Guide' ? (
-          <SizeGuide />
         ) : kind === 'Project Selection / Moodboard' ? (
           <Moodboard />
         ) : kind === 'Compare' ? (

@@ -1,33 +1,14 @@
+import { preview } from '../previews'
 import { useState, useEffect } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getProductById, getDocument } from '../services/catalogService'
 import { categories, asset } from '../config/siteConfig'
 import { useStudio, searchFor } from '../context'
 import { Plate, ShowroomFilms } from '../components/Editorial'
-import { Atmosphere, GuideLink } from '../components/Atmosphere'
+import { Atmosphere } from '../components/Atmosphere'
 import { ArrowUpRight, Heart, Columns2, Search } from 'lucide-react'
-import { Card, Film, Lines } from '../components/Pieces'
-const pairings = {
-  Pendants: 'Dining table or bedside',
-  Chandeliers: 'Foyer or dining room',
-  Wall: 'Hallway or bedroom',
-  'Wall Sconces': 'Hallway or bedroom',
-  Floor: 'Lounge or reading corner',
-  Table: 'Bedside or console',
-  Ceiling: 'Living room or bedroom',
-}
-const styleFor = (p) =>
-  p.finish ||
-  p.specs?.Finish ||
-  {
-    Pendants: 'Suspended',
-    Chandeliers: 'Suspended',
-    Wall: 'Wall mounted',
-    Table: 'Freestanding',
-    Floor: 'Freestanding',
-    Ceiling: 'Ceiling mounted',
-  }[p.category] ||
-  p.type
+import { Card, Film, Lines, ProductInformation } from '../components/Pieces'
+const styleFor = (p) => p.finish || p.specs?.Finish || p.type
 
 export function Shop() {
   const { products, lux, compare, open, pair } = useStudio()
@@ -36,7 +17,7 @@ export function Shop() {
   const [sort, order] = useState('Featured'),
     [q, search] = useState(''),
     [finish, filter] = useState('All')
-  const finishes = new Map(lux.map((p) => [p.id, p.finish]))
+  const finishes = new Map(lux.filter((p) => p.finish).map((p) => [p.id, p.finish]))
   const stock = products.map((p) => (finishes.has(p.id) ? { ...p, finish: finishes.get(p.id) } : p))
   const group = stock.filter((p) => c === 'All' || p.category === c)
   const options = [...new Set(group.map(styleFor))]
@@ -127,16 +108,6 @@ function Specification({ p }) {
   const { saved, favourite, compareItem, compare, open, ask } = useStudio(),
     [index, select] = useState(0)
   const savedHere = saved.includes(p.id)
-  const specs = {
-    SKU: p.sku,
-
-    Dimensions: p.dimensions,
-    Finish: p.finish,
-    'Bulb / Wattage': p.wattage,
-    'Suggested Room': pairings[p.category],
-
-    ...p.specs,
-  }
   return (
     <div className="details sheet">
       <div>
@@ -149,7 +120,8 @@ function Specification({ p }) {
           {p.images.map((x, i) => (
             <button key={x} className="thumb" aria-pressed={index === i} onClick={() => select(i)}>
               <img
-                src={asset(x)}
+                decoding="async"
+                src={preview(x, i < 2 ? 640 : 240)}
                 alt={i === 0 ? 'In the room' : i === 1 ? 'Studio photograph' : 'Detail ' + (i - 1)}
               />
             </button>
@@ -161,24 +133,7 @@ function Specification({ p }) {
         <h1>
           <Lines lines={[p.name]} />
         </h1>
-        {p.description && <p>{p.description}</p>}
-        <dl>
-          {Object.entries(specs).map(([key, value]) => (
-            <div key={key}>
-              <dt>{key}</dt>
-              <dd>{value || 'Confirm with showroom'}</dd>
-            </div>
-          ))}
-        </dl>
-        {p.variants && (
-          <details>
-            <summary>Available Variants</summary>
-            {p.variants.map((x, i) => (
-              <p key={i}>{x}</p>
-            ))}
-          </details>
-        )}
-        {['Chandeliers', 'Pendants'].includes(p.category) && <GuideLink />}
+        <ProductInformation p={p} showSku />
         <div className="linksRow">
           <button aria-pressed={savedHere} onClick={() => favourite(p)}>
             <Heart size={17} fill={savedHere ? 'currentColor' : 'none'} />
@@ -189,7 +144,7 @@ function Specification({ p }) {
           </button>
         </div>
         <div className="linksRow">
-          <a className="pill" target="_blank" rel="noopener" href={ask(p)}>
+          <a className="pill" target="_blank" rel="noopener noreferrer" href={ask(p)}>
             Enquire On WhatsApp <ArrowUpRight />
           </a>
           <button className="under" onClick={() => open({ kind: 'Design Brief', p })}>

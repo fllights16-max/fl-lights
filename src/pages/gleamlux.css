@@ -27,6 +27,7 @@
   padding: 25px 4.6vw;
   border-bottom: 1px solid #efe9e040;
   background: linear-gradient(#12100fc9, transparent);
+  color: var(--alabaster);
   font-size: 13px;
 }
 .bridge a {
@@ -35,6 +36,14 @@
 .wordmark {
   font: 500 clamp(25px, 2.3vw, 44px) var(--font-serif);
   letter-spacing: 0.24em;
+}
+.bridge .wordmark :is(.luxSymbol, .luxSignature) {
+  filter: url(#ivorySignature);
+  mix-blend-mode: normal;
+  border-radius: 0;
+}
+.bridge .luxSignature {
+  width: clamp(154px, 13vw, 205px);
 }
 .bridge .viewing {
   justify-self: end;
@@ -381,6 +390,9 @@
   .bridge .wordmark {
     font-size: clamp(16px, 4.6vw, 24px);
     letter-spacing: 0.12em;
+  }
+  .bridge .luxSignature {
+    width: clamp(86px, 29vw, 142px);
   }
   .luxHero {
     align-items: flex-end;

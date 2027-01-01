@@ -43,12 +43,11 @@ export function asFixture(row) {
     ...row,
     name: title,
     type: original?.type || category,
-    description: original?.description || '',
-    specs: Object.fromEntries(
-      Object.entries({ Finish: finish, Dimensions: dimensions, Wattage: wattage }).filter(
-        ([, v]) => v != null,
-      ),
-    ),
+    description: row.description ?? original?.description ?? '',
+    specs: { ...original?.specs, ...row.specs },
+    dimensions: dimensions ?? original?.dimensions,
+    finish: finish ?? original?.finish,
+    wattage: wattage ?? original?.wattage,
     images: [lifestyleImage, studioWhiteImage, ...(galleryImages ?? [])],
     videos: videoUrl ? [videoUrl] : [],
   }
@@ -59,4 +58,24 @@ export async function getSiteContent() {
 export async function getDocument(key) {
   const { documents } = await import('../data/documents')
   return documents[key]
+}
+
+// Only publish explicitly supplied catalogue values. Never estimate from the photo or category.
+export function productSpecs(p) {
+  const fields = { ...p.specs }
+  const values = {
+    Dimensions: p.dimensions ?? fields.Dimensions,
+    Finish: p.finish ?? fields.Finish,
+    Wattage: p.wattage ?? fields.Wattage ?? fields['Bulb / Wattage'],
+  }
+  delete fields['Bulb / Wattage']
+  return Object.fromEntries(
+    Object.entries({ ...fields, ...values }).filter(([, value]) =>
+      typeof value === 'number' ? Number.isFinite(value) : typeof value === 'string' && value.trim(),
+    ),
+  )
+}
+export function missingSpecs(p) {
+  const specs = productSpecs(p)
+  return ['Dimensions', 'Finish', 'Wattage'].filter((key) => !(key in specs))
 }
