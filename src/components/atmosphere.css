@@ -1,0 +1,537 @@
+.arches a:nth-child(even) > div {
+  border-radius: 10px;
+}
+#root > div:not(.atelier) .arches h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(19px, 1.6vw, 32px);
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) and (max-width: 1160px) {
+  #root > div:not(.atelier) .arches h3 {
+    font-size: 18px;
+  }
+  .arches a:hover svg {
+    width: 15px;
+    margin-left: 0;
+  }
+}
+.fixture .studioLayer {
+  position: absolute;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+  overflow: hidden;
+  pointer-events: none;
+}
+.fixture .isolated {
+  background: white;
+  object-fit: contain;
+  object-position: center !important;
+  transform: scale(0.96);
+  transition: transform 0.45s var(--ease);
+  padding: clamp(16px, 1.65vw, 26px);
+}
+.arches a:nth-child(odd) .isolated {
+  padding-top: 22%;
+}
+@media (hover: hover) {
+  :is(.product, .arches a, .luxPiece):hover .studioLayer:has(.ready) {
+    opacity: 1;
+  }
+  :is(.product, .arches a, .luxPiece):hover .isolated {
+    transform: scale(1);
+  }
+}
+:is(.product a, .arches a, .luxPiece):focus-visible .studioLayer:has(.ready) {
+  opacity: 1;
+}
+:is(.product a, .arches a, .luxPiece):focus-visible .isolated {
+  transform: scale(1);
+}
+.fixture:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px #58463612;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.luxlink,
+.nav a.luxlink,
+.compactLux .luxlink {
+  font: 600 clamp(15px, 1.28vw, 23px) var(--font-serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.top .house:not(.compactLux) {
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 100%;
+}
+.top .house a.luxlink:after {
+  transform-origin: center;
+}
+.top .house:is(:hover, :focus-within) .luxlink:after {
+  transform: scaleX(1);
+}
+.top .house a.housePeek {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, 8px);
+  width: min(476px, 92vw);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  padding: 16px;
+  background: #faf8f5;
+  color: #1b1816;
+  box-shadow: 0 12px 40px #25170e24;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.38s var(--ease),
+    visibility 0.38s,
+    transform 0.38s var(--ease);
+  font: 500 17px/1.2 var(--font-serif);
+}
+.housePeek img {
+  height: 204px;
+}
+.top .house a.housePeek:after {
+  display: none;
+}
+.housePeek small {
+  display: block;
+  font:
+    600 11px DM,
+    sans-serif;
+  letter-spacing: 0.08em;
+  margin-top: 15px;
+}
+.top .house:is(:hover, :focus-within) a.housePeek {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.mobileNav .house {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.portal {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  background: #efe9e0;
+  color: #1b1816;
+  align-items: stretch;
+}
+.portalScene {
+  background: #12100f;
+  color: #faf8f5;
+  border-right: 1px solid #b69668;
+}
+.portalText {
+  padding: 5vw;
+  align-self: center;
+}
+.portalText small,
+.portalText p {
+  color: #645747;
+}
+#root > div:not(.atelier) .portalText h2,
+#root > div:not(.atelier) .portalText h2 em {
+  font: 500 clamp(50px, 5vw, 108px)/1 var(--font-serif);
+  color: inherit;
+  letter-spacing: -0.05em;
+  margin: 24px 0;
+}
+#root > div:not(.atelier) .portalText h2 em {
+  font-style: italic;
+  display: block;
+  margin: 0;
+}
+.portalText p {
+  max-width: 42ch;
+}
+.miniStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 28px 0;
+}
+.miniStrip button {
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  align-self: start;
+}
+.miniStrip span {
+  display: block;
+  aspect-ratio: 1.15;
+  background: white;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.miniStrip img {
+  height: 100%;
+  object-fit: contain;
+  padding: 9%;
+  transition: transform 0.6s var(--ease);
+}
+.miniStrip button:is(:hover, [aria-pressed='true']) img {
+  transform: scale(1.12);
+}
+.miniStrip button[aria-pressed='true'] span {
+  outline: 1px solid #80694a;
+  outline-offset: 3px;
+}
+.portalEnter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2vw;
+  background: #1b1816;
+  color: #faf8f5;
+  padding: 16px 22px;
+  transition:
+    transform 0.45s var(--ease),
+    background 0.45s var(--ease);
+}
+.portalEnter:hover {
+  background: #453931;
+  transform: translateY(-2px);
+}
+.portalEnter svg {
+  transition: transform 0.45s var(--ease);
+}
+.portalEnter:hover svg {
+  transform: translateX(5px);
+}
+.atmosphere {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.portalScene .atmosphere {
+  height: 100%;
+}
+.ambience {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1;
+  flex: 1 0 auto;
+}
+.portalScene .ambience {
+  aspect-ratio: 1.35;
+}
+.ambience img,
+.ambience:after {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  transition:
+    filter 0.4s var(--ease),
+    opacity 0.4s var(--ease);
+}
+.ambience img {
+  object-position: center top;
+  filter: sepia(calc(var(--warmth) * 0.39)) saturate(calc(1 + var(--warmth) * 0.45))
+    brightness(calc(1 - var(--warmth) * 0.12 - var(--dim) * 0.45));
+}
+.ambience:after {
+  content: '';
+  background: radial-gradient(ellipse 38% 48% at var(--source), #ffcd8b9e, #ed8c382b 56%, transparent);
+  opacity: var(--glow);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.lightControl {
+  padding: 22px 0 12px;
+}
+.portalScene .lightControl {
+  padding: 25px 10% 28px;
+}
+.lightControl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.lightControl output {
+  font-style: italic;
+}
+.lightControl input {
+  display: block;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  cursor: ew-resize;
+  margin: 10px 0 4px;
+  height: 24px;
+  padding: 0;
+}
+.lightControl input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, #a4b4bd, #e3bc91, #bd733b, #704e3b);
+}
+.lightControl input::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 1px #b69668;
+  margin-top: -6px;
+}
+.lightControl input {
+  color: inherit;
+  accent-color: #9c7650;
+}
+.lightControl input::-moz-range-track {
+  background: #b69668;
+}
+.lightControl button {
+  font-size: 12px;
+  opacity: 0.75;
+  padding: 6px 0;
+}
+.lightControl button[aria-pressed='true'] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.lightControl > span {
+  display: block;
+  opacity: 0.75;
+  font-size: 11px;
+  margin-top: 9px;
+}
+.guideLink,
+.designerLinks button {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px solid currentColor;
+}
+.measurements {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.measurements label:last-child:nth-child(4) {
+  grid-column: span 2;
+}
+.measurements label,
+.sizing p,
+.sizing a,
+.mood label {
+  font-size: 12px;
+}
+.sizing a {
+  text-decoration: underline;
+}
+.diagram {
+  width: 100%;
+  background: #efe9e0;
+  color: #40352c;
+  margin: 6px 0 16px;
+  stroke-width: 1.15;
+}
+.sizing dl > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid #b696686e;
+}
+.sizing dd {
+  font-weight: 650;
+}
+.mood section {
+  margin-bottom: 22px;
+}
+.moodEntry {
+  display: grid;
+  grid-template-columns: 74px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid #b6966877;
+}
+.moodEntry img {
+  aspect-ratio: 0.82;
+}
+.moodEntry :is(select, input) {
+  margin: 6px 0 0;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+.mood .pill {
+  gap: 10px;
+  font-size: 12px;
+  display: flex;
+  padding: 14px;
+}
+@media (max-width: 900px) {
+  .portal {
+    grid-template-columns: 1fr;
+  }
+  .portalText {
+    padding: 42px var(--pad);
+  }
+  .portalScene {
+    border-right: none;
+  }
+  .miniStrip {
+    max-width: 540px;
+  }
+}
+@media (max-width: 520px) {
+  .compactLux .luxlink {
+    font-size: 14px;
+    letter-spacing: 0.06em;
+  }
+  .miniStrip button {
+    font-size: 11px;
+  }
+  .portalScene .lightControl {
+    padding: 20px var(--pad);
+  }
+  .portalScene .ambience {
+    aspect-ratio: 1;
+  }
+  .lightControl > div {
+    font-size: 11px;
+  }
+  .portalEnter {
+    gap: 20px;
+  }
+  .measurements {
+    gap: 6px;
+  }
+  .measurements input {
+    padding: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .compactLux .luxlink {
+    font-size: 12px;
+  }
+  .top {
+    padding-inline: 10px;
+  }
+  .lightControl button {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fixture *,
+  .ambience *,
+  .ambience:after {
+    transition: none !important;
+  }
+}
+
+.top .house {
+  position: relative;
+  height: 100%;
+  align-items: center;
+}
+.top .house:before {
+  content: '';
+  height: 32px;
+  border-left: 1px solid #9a7b4f66;
+  margin-right: clamp(10px, 1.5vw, 28px);
+}
+.house a.luxlink,
+.nav .house a.luxlink {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  line-height: 1;
+  font-size: clamp(18px, 1.5vw, 25px);
+}
+.house .luxlink small {
+  font:
+    500 9px/1.15 DM,
+    sans-serif;
+  letter-spacing: 0.14em;
+  color: #9a7b4f;
+  white-space: nowrap;
+}
+.top .house a.housePeek {
+  align-items: center;
+  white-space: normal;
+}
+.housePeek img {
+  object-position: 50% 7%;
+}
+.luxCue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 15px 4vw;
+  border-bottom: 1px solid #9a7b4f44;
+  background: #faf7f1;
+  color: var(--wine);
+  font-size: 13px;
+  text-align: center;
+}
+.luxCue strong {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  font: 600 clamp(17px, 1.4vw, 24px)/1.3 var(--font-serif);
+}
+.luxCue svg {
+  transition: transform 0.45s var(--ease);
+}
+.luxCue:hover svg {
+  transform: translateX(6px);
+}
+@media (max-width: 720px) {
+  .top .house a.housePeek {
+    display: none;
+  }
+  .top .house:before {
+    margin-right: 6px;
+  }
+  .top .house.compactLux {
+    gap: 0;
+  }
+  .house.compactLux .luxlink {
+    font-size: 16px;
+  }
+  .house .luxlink small {
+    letter-spacing: 0.04em;
+  }
+  .luxCue {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .top .utilities {
+    gap: 5px;
+  }
+  .top {
+    gap: 6px;
+    padding-inline: 7px;
+  }
+}
+@media (min-width: 721px) and (max-width: 1160px) {
+  .top .compactLux a.housePeek {
+    left: 0;
+    transform: translate(0, 0);
+  }
+}

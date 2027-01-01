@@ -1,0 +1,90 @@
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { MotionConfig } from 'motion/react'
+import { useEffect, lazy, Suspense } from 'react'
+import Lenis from 'lenis'
+import 'lenis/dist/lenis.css'
+import './style.css'
+import { Provider, useStudio } from './context'
+import { ease } from './config/siteConfig'
+import { Header, Footer, Float } from './components/Frame'
+import Panels from './components/Panels'
+import Home, { Studio, Trade, Stores, Catalogues } from './pages/Home'
+import { Shop, Product, Document, About, Missing } from './pages/Catalog'
+const Gleamlux = lazy(() => import('./pages/Gleamlux'))
+function App() {
+  const loc = useLocation(),
+    lux = loc.pathname === '/gleamlux'
+  const { open } = useStudio()
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return
+    const lenis = new Lenis({
+      autoRaf: true,
+      anchors: true,
+      duration: 1.1,
+      easing: (t) => 1 - Math.pow(1 - t, 5),
+    })
+    return () => lenis.destroy()
+  }, [])
+  useEffect(() => {
+    open(null)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (loc.hash)
+      requestAnimationFrame(() => document.getElementById(loc.hash.slice(1))?.scrollIntoView())
+    document.title = lux ? 'Gleamlux | FL Lights' : 'FL Lights | Decorative Lighting'
+  }, [loc])
+  useEffect(() => {
+    const k = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        open({ kind: 'Search' })
+      }
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [])
+  return (
+    <div className={lux ? 'atelier' : ''}>
+      {!lux && <Header />}
+      <main>
+        <Suspense fallback={<div className="min-h-screen bg-[#12100f]" />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/commercial" element={<Shop trade />} />
+            <Route path="/product/:id" element={<Product />} />
+            <Route path="/gleamlux" element={<Gleamlux />} />
+            <Route path="/customisation" element={<Studio full />} />
+            <Route path="/architects" element={<Trade full />} />
+            <Route path="/contact" element={<Stores full />} />
+            <Route
+              path="/about"
+              element={
+                <>
+                  <About />
+                  <Catalogues />
+                </>
+              }
+            />
+            {['faq', 'privacy-policy', 'terms-and-conditions'].map((k) => (
+              <Route key={k} path={'/' + k} element={<Document page={k} />} />
+            ))}
+            <Route path="*" element={<Missing />} />
+          </Routes>
+        </Suspense>
+      </main>
+      <Float />
+      <Footer />
+      <Panels />
+    </div>
+  )
+}
+createRoot(document.getElementById('root')).render(
+  <MotionConfig reducedMotion="user" transition={{ type: 'tween', duration: 0.8, ease }}>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
+      <Provider>
+        <App />
+      </Provider>
+    </BrowserRouter>
+  </MotionConfig>,
+)

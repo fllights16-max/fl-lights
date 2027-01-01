@@ -1,0 +1,242 @@
+import { useState, useEffect, useRef } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowUpRight, Search, Heart, Columns2, ChevronDown, Menu, Sparkles } from 'lucide-react'
+import { useStudio } from '../context'
+import { image, asset, categories, COMMERCIAL_SITE_URL } from '../config/siteConfig'
+function House({ compact = false, mobile = false }) {
+  return (
+    <div className={compact ? 'house compactLux' : 'house'}>
+      <Link className="luxlink" to="/gleamlux">
+        GLEAMLUX<small>LUXURY COLLECTION</small>
+      </Link>
+      {!mobile && (
+        <Link className="housePeek" to="/gleamlux">
+          <img src={image('22.jpg')} alt="Cascade chandelier" />
+          <span>
+            Bespoke Luxury Chandeliers &amp; Statement Pieces by FL Lights
+            <small>Enter Luxury Atelier →</small>
+          </span>
+        </Link>
+      )}
+    </div>
+  )
+}
+export function Links({ mobile = false }) {
+  const { products } = useStudio()
+  const [menu, show] = useState(false)
+  const ref = useRef()
+  useEffect(() => {
+    function close(e) {
+      if (!ref.current?.contains(e.target) || e.key === 'Escape') show(false)
+    }
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [])
+  const label = (
+    <>
+      Commercial <ArrowUpRight size={14} />
+    </>
+  )
+  return (
+    <nav className={mobile ? 'mobileNav' : 'nav'}>
+      <div
+        ref={ref}
+        className="shopNav"
+        onMouseEnter={() => !mobile && matchMedia('(hover:hover)').matches && show(true)}
+        onMouseLeave={() => show(false)}
+        onClick={(e) => {
+          if (e.target.closest('a')) show(false)
+        }}
+      >
+        <Link to="/shop">Shop Lighting</Link>
+        {!mobile && (
+          <button aria-expanded={menu} aria-label="Lighting categories" onClick={() => show(!menu)}>
+            <ChevronDown size={14} />
+          </button>
+        )}
+        {(menu || mobile) && (
+          <div className="mega">
+            {categories.map((c) => (
+              <Link key={c} to={'/shop?category=' + c}>
+                {!mobile && (
+                  <img
+                    src={asset(
+                      products.find((p) => p.category === c)?.images[0] || 'assets/images/38.jpg',
+                    )}
+                    alt=""
+                  />
+                )}
+                {c}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+      <Link to="/customisation">Customisation</Link>
+      <Link to="/architects">Architects & Designers</Link>
+      {COMMERCIAL_SITE_URL.startsWith('/') ? (
+        <Link to={COMMERCIAL_SITE_URL}>{label}</Link>
+      ) : (
+        <a href={COMMERCIAL_SITE_URL} target="_blank" rel="noopener">
+          {label}
+        </a>
+      )}
+      <Link to="/about">About</Link>
+      <House mobile={mobile} />
+      {mobile && <Link to="/contact">Contact Us</Link>}
+    </nav>
+  )
+}
+export function Header() {
+  const [small, set] = useState(false),
+    { open, saved, compare, site } = useStudio()
+  useEffect(() => {
+    const onScroll = () => set(scrollY > 55)
+    onScroll()
+    window.addEventListener('scroll', onScroll)
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  return (
+    <>
+      <div className="ribbon">
+        <a href={'tel:+' + site.whatsapp}>{site.phone}</a>
+        <Link to="/#stores">
+          3 Showrooms <span>Mumbai & Surat</span> ↗
+        </Link>
+      </div>
+      <header className={'top ' + (small ? 'condensed' : '')}>
+        <Link to="/" className="brand">
+          <img src={image('0.png')} alt="FL Lights" />
+        </Link>
+        <Links />
+        <House compact />
+        <div className="utilities">
+          {[
+            [Search, 'Search'],
+            [Heart, 'Project Selection / Moodboard', saved.length],
+            [Columns2, 'Compare', compare.length],
+            [Menu, 'Menu'],
+          ].map(([Icon, kind, count]) => (
+            <button key={kind} aria-label={kind} title={kind} onClick={() => open({ kind })}>
+              <Icon size={21} />
+              {!!count && <sup>{count}</sup>}
+            </button>
+          ))}
+        </div>
+        <Link to="/contact" className="pill contact">
+          Contact Us <ArrowUpRight size={16} />
+        </Link>
+      </header>
+    </>
+  )
+}
+export function Float() {
+  const { open, wa, ask, all } = useStudio(),
+    loc = useLocation()
+  const item = all.find((p) => loc.pathname === '/product/' + p.id)
+  const [offset, set] = useState(0),
+    stack = useRef()
+  useEffect(() => {
+    const footer = document.querySelector('footer')
+    let frame
+    function measure() {
+      const rail = stack.current
+      const margin = parseFloat(getComputedStyle(rail).bottom)
+      const x = rail.getBoundingClientRect().left - 5
+      const bottom = innerHeight - margin
+      let y = Math.min(bottom, footer.getBoundingClientRect().top - margin)
+      // At narrow widths the page gutter cannot hold the full stack.
+      if (innerWidth < 1100) {
+        const blocks = Array.from(
+          document.querySelectorAll(
+            'main button,main .pill, main .under,main .actions,main .details p,main .sku,main .heroTag,main select, main iframe,main video,main .quickLabel,main .lightControl,main .portalEnter,main .luxCue,main .craftRows,main .book svg,main .chips,main figcaption',
+          ),
+        )
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.right > x && r.top < y + 6 && r.bottom > 70)
+          .sort((a, b) => b.top - a.top)
+        for (const r of blocks)
+          if (r.bottom >= y - rail.offsetHeight - 6 && r.top <= y + 6) y = r.top - 9
+      }
+      rail.style.visibility = y < rail.offsetHeight + 85 ? 'hidden' : 'visible'
+      set(Math.max(0, bottom - y))
+    }
+    function watch() {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    }
+    const ro = new ResizeObserver(watch)
+    ro.observe(document.body)
+    window.addEventListener('scroll', watch)
+    window.addEventListener('resize', watch)
+    return () => {
+      ro.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', watch)
+      window.removeEventListener('resize', watch)
+    }
+  }, [loc])
+  return (
+    <div ref={stack} className="floatStack" style={{ transform: 'translateY(-' + offset + 'px)' }}>
+      <button title="Ask Lumi" aria-label="Ask Lumi" onClick={() => open({ kind: 'Ask Lumi' })}>
+        <Sparkles size={19} />
+        <span>Ask Lumi</span>
+      </button>
+      <a
+        aria-label="WhatsApp"
+        target="_blank"
+        rel="noopener"
+        href={
+          item
+            ? ask(item)
+            : wa(
+                loc.pathname === '/gleamlux'
+                  ? 'I would like a private Gleamlux consultation.'
+                  : undefined,
+              )
+        }
+      >
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            fillRule="evenodd"
+            d="M12 1a10.8 10.8 0 0 0-9.35 16.2L1 23l6-1.55A10.8 10.8 0 1 0 12 1Zm0 2a8.8 8.8 0 1 1-4.65 16.27l-3.5.93.95-3.4A8.8 8.8 0 0 1 12 3Z"
+          />
+          <path d="M7.4 6.7c.4-.4 1.5-.4 1.7.1l1 2.4c.2.5-.6 1.3-1 1.8.8 1.6 2 2.7 3.9 3.5l1.3-1.5c.3-.3 2.9.9 3.1 1.3.5 1.8-1.5 3.3-3.3 3-3.6-.7-7.8-4.5-8-8 0-1 .6-2 1.3-2.6Z" />
+        </svg>
+      </a>
+    </div>
+  )
+}
+export function Footer() {
+  const { site } = useStudio()
+  return (
+    <footer>
+      <div>
+        <Link to="/" className="display">
+          FL Lights
+        </Link>
+        <p>Mumbai & Surat · Since 2012</p>
+      </div>
+      <div>
+        <Link to="/shop">Shop Lighting</Link>
+        <Link to="/gleamlux">Gleamlux</Link>
+        <Link to="/#catalogues">Catalogues</Link>
+        <Link to="/about">About</Link>
+      </div>
+      <div>
+        <Link to="/contact">Showrooms</Link>
+        <a href={'tel:+' + site.whatsapp}>{site.phone}</a>
+        <a href={'mailto:' + site.email}>{site.email}</a>
+      </div>
+      <div>
+        <Link to="/faq">FAQs</Link>
+        <Link to="/privacy-policy">Privacy Policy</Link>
+        <Link to="/terms-and-conditions">Terms & Conditions</Link>
+      </div>
+    </footer>
+  )
+}
