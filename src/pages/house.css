@@ -11,7 +11,7 @@
   color: var(--teal);
   :is(h1, h2, h3, em) {
     font-family: var(--font-serif);
-    letter-spacing: -0.043em;
+    letter-spacing: -0.02em;
     font-weight: 500;
   }
   em {
@@ -88,24 +88,208 @@
     gap: clamp(13px, 1.5vw, 35px);
     font-weight: 550;
   }
+
+  .scrollLine {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 2px;
+    transform-origin: left;
+    background: var(--bronze);
+    z-index: 60;
+    pointer-events: none;
+  }
+  .section {
+    margin-block: clamp(68px, 7.2vw, 148px);
+  }
+  .categories {
+    margin-top: clamp(56px, 5.3vw, 112px);
+  }
   .nav .mega {
-    border-block: 1px solid var(--line);
+    grid-template-columns: 1fr 1.28fr;
+    align-items: center;
+    gap: 7vw;
+    padding: clamp(20px, 3vw, 56px) 12vw;
+    background: var(--cream);
     box-shadow: none;
+    border-block: 1px solid var(--line);
+    max-height: calc(100svh - 114px);
+    overflow: auto;
   }
   .nav .mega a {
-    font: 500 clamp(21px, 1.8vw, 38px) var(--font-serif);
+    font: 500 clamp(23px, 2vw, 42px) var(--font-serif);
+    letter-spacing: -0.02em;
   }
-  .nav .mega img {
-    aspect-ratio: 1.24;
-    object-position: 50% 28%;
+  .nav .menuList a {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--teal);
+    transition: padding 0.45s var(--ease);
+  }
+  .menuList svg {
+    opacity: 0;
+    transition: opacity 0.45s var(--ease);
+  }
+  .nav .menuList a[data-active='true'] {
+    color: var(--wine);
+    border-color: var(--bronze);
+    padding-left: 12px;
+  }
+  .menuList [data-active='true'] svg {
+    opacity: 1;
+  }
+  .menuPreview div {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: clamp(260px, 36vh, 430px);
+    background: #ece9e3;
+  }
+  .menuPreview span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .nav .menuPreview img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-position: 50% 23%;
+    margin: 0;
     border-radius: 0;
-    transition: transform 0.65s var(--ease);
+    opacity: 0;
+    transform: scale(1.045);
+    transition:
+      opacity 0.45s var(--ease),
+      transform 0.95s var(--ease);
   }
-  .nav .mega a:hover img {
-    transform: translateY(-5px);
-  }
-  .nav .mega a:nth-child(3) img {
+  .nav .menuPreview img[data-category='Wall'] {
     object-position: left;
+  }
+  .nav .menuPreview img.loaded[aria-hidden='false'] {
+    opacity: 1;
+    transform: none;
+  }
+  .mobileNav .mega {
+    display: block;
+  }
+  .mobileNav .menuList {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+  }
+  .mobileNav .menuList a {
+    padding-block: 9px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .mobileNav .house .luxlink {
+    align-items: flex-start;
+    font-size: 24px;
+    gap: 6px;
+    padding-block: 5px;
+  }
+  .mobileNav .house .luxlink small {
+    letter-spacing: 0.16em;
+    font-size: 10px;
+  }
+  .find .hit {
+    display: grid;
+    grid-template-columns: 74px 1fr auto;
+    gap: 18px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .hit img {
+    height: 82px;
+    object-fit: cover;
+  }
+  .hit strong {
+    display: block;
+    font: 500 25px/1.06 var(--font-serif);
+    margin: 3px 0;
+    letter-spacing: -0.02em;
+  }
+  .hit small {
+    color: #835f40;
+    font-size: 9px;
+  }
+  .hit mark {
+    background: #eadbc6;
+    color: var(--wine);
+  }
+  .hit svg {
+    transition: transform 0.45s var(--ease);
+  }
+  .hit:is(:hover, :focus-visible) svg {
+    transform: translate(3px, -3px);
+  }
+  .find input {
+    border: 0;
+    border-bottom: 1px solid var(--bronze);
+    border-radius: 0;
+    background: transparent;
+    padding-inline: 0;
+  }
+  :is(.fixture, .book, .ambience, .thumb, .hit):has(> img:not(.loaded):not(.isolated)) {
+    background: linear-gradient(105deg, #ece9e3 25%, #f9f6f1 48%, #ece9e3 71%) 100% 0/220% 100%;
+    animation: porcelain 1.7s ease-in-out infinite;
+  }
+  :is(.fixture .lifestyle, .book img, .thumb img, .hit img, .ambience img, .sheet .detailPhoto):not(
+    .loaded
+  ) {
+    opacity: 0;
+  }
+  :is(.fixture .lifestyle, .book img, .thumb img, .hit img, .ambience img, .sheet .detailPhoto).loaded {
+    animation: plateIn 0.55s var(--ease);
+  }
+  .productImage,
+  .sheet .detailPhoto:not(.loaded) {
+    background: #ece9e3;
+  }
+  .sheet .detailPhoto {
+    aspect-ratio: 1;
+  }
+  @media (max-width: 720px) {
+    .categories .arches {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scroll-behavior: smooth;
+      overscroll-behavior-x: contain;
+      gap: 16px;
+      padding: 10px var(--pad) 20px;
+      margin-inline: calc(-1 * var(--pad));
+      scroll-padding-inline: var(--pad);
+      scrollbar-width: thin;
+      scrollbar-color: var(--bronze) transparent;
+    }
+    .categories .arches a {
+      flex: 0 0 clamp(168px, 48vw, 258px);
+      scroll-snap-align: start;
+    }
+    .categories .arches h3 {
+      font-size: 20px;
+    }
+    .floatStack {
+      right: 10px;
+      gap: 7px;
+    }
+    .floatStack > * {
+      width: 38px;
+      height: 38px;
+    }
+    .floatStack svg {
+      width: 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .categories .arches {
+      scroll-behavior: auto;
+    }
   }
   .contact {
     background: transparent;
@@ -135,7 +319,7 @@
   .hero h1 {
     font-family: var(--font-serif);
     font-size: clamp(68px, min(7.55vw, 12vh), 159px);
-    letter-spacing: -0.05em;
+    letter-spacing: -0.02em;
     line-height: 0.94;
     margin: 23px 0;
   }
@@ -748,7 +932,7 @@
     .hero h1,
     .hero[data-scene='1'] h1 {
       font-size: 9.65vw;
-      letter-spacing: -0.048em;
+      letter-spacing: -0.02em;
       line-height: 1.06;
       margin: 14px 0;
     }
@@ -889,5 +1073,19 @@
 @media (prefers-reduced-motion: reduce) {
   #root > div:not(.atelier) :is(.heroArt, .featured .cards, .sheet .detailPhoto) {
     animation: none;
+  }
+}
+
+@keyframes porcelain {
+  to {
+    background-position: -100% 0;
+  }
+}
+@keyframes plateIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

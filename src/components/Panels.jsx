@@ -1,7 +1,7 @@
 import { Moodboard, SizeGuide } from './Planning'
 import { suggest } from '../services/lumi'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { X, ArrowUpRight, Send } from 'lucide-react'
 import { useStudio, searchFor } from '../context'
 import { asset } from '../config/siteConfig'
@@ -28,7 +28,39 @@ function Item({ p, remove }) {
     </div>
   )
 }
+function SearchHit({ p, query }) {
+  const start = query.trim() ? p.sku.toLowerCase().indexOf(query.trim().toLowerCase()) : -1
+  const end = start + query.trim().length
+  return (
+    <Link className="hit" to={'/product/' + p.id}>
+      <img
+        src={asset(p.images[0])}
+        alt=""
+        loading="lazy"
+        onLoad={(e) => e.currentTarget.classList.add('loaded')}
+      />
+      <span>
+        <small>{p.category}</small>
+        <strong>{p.name}</strong>
+        <span className="sku">
+          SKU ·{' '}
+          {start < 0 ? (
+            p.sku
+          ) : (
+            <>
+              {p.sku.slice(0, start)}
+              <mark>{p.sku.slice(start, end)}</mark>
+              {p.sku.slice(end)}
+            </>
+          )}
+        </span>
+      </span>
+      <ArrowUpRight size={18} />
+    </Link>
+  )
+}
 function Find() {
+  const locked = useLocation().pathname === '/gleamlux'
   const { all } = useStudio(),
     [q, set] = useState('')
   const found = searchFor(all, q)
@@ -43,9 +75,12 @@ function Find() {
         onChange={(e) => set(e.target.value)}
       />
       {!found.length && <p>No lights found. Try another model or category.</p>}
-      {found.map((p) => (
-        <Item key={p.id} p={p} />
-      ))}
+      {!locked && (
+        <small aria-live="polite">
+          {found.length} {found.length === 1 ? 'design' : 'designs'}
+        </small>
+      )}
+      {found.map((p) => (locked ? <Item key={p.id} p={p} /> : <SearchHit key={p.id} p={p} query={q} />))}
     </>
   )
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getProductById, getDocument } from '../services/catalogService'
-import { categories, film, asset } from '../config/siteConfig'
+import { categories, asset } from '../config/siteConfig'
 import { useStudio, searchFor } from '../context'
 import { Plate, ShowroomFilms } from '../components/Editorial'
 import { Atmosphere, GuideLink } from '../components/Atmosphere'
@@ -29,50 +29,46 @@ const styleFor = (p) =>
   }[p.category] ||
   p.type
 
-export function Shop({ trade = false }) {
-  const { products, commercial, lux, compare, open, pair } = useStudio()
+export function Shop() {
+  const { products, lux, compare, open, pair } = useStudio()
   const [params, set] = useSearchParams(),
     c = params.get('category') || 'All'
   const [sort, order] = useState('Featured'),
     [q, search] = useState(''),
     [finish, filter] = useState('All')
   const finishes = new Map(lux.map((p) => [p.id, p.finish]))
-  const stock = trade
-    ? commercial
-    : products.map((p) => (finishes.has(p.id) ? { ...p, finish: finishes.get(p.id) } : p))
-  const group = stock.filter((p) => trade || c === 'All' || p.category === c)
+  const stock = products.map((p) => (finishes.has(p.id) ? { ...p, finish: finishes.get(p.id) } : p))
+  const group = stock.filter((p) => c === 'All' || p.category === c)
   const options = [...new Set(group.map(styleFor))]
   const active = options.includes(finish) ? finish : 'All'
   const items = searchFor(group, q).filter((p) => active === 'All' || styleFor(p) === active)
   if (sort !== 'Featured') items.sort((a, b) => a.name.localeCompare(b.name) * (sort === 'A–Z' ? 1 : -1))
   return (
     <section className="wrap section shopPage">
-      <small className="eyebrow">01 / {trade ? 'Technical Collection' : 'Decorative Collection'}</small>
+      <small className="eyebrow">01 / Decorative Collection</small>
       <h1>
         <Lines
           lines={[
             <>
-              {trade ? 'Commercial' : 'Shop'} <em>Lighting</em>
+              Shop <em>Lighting</em>
             </>,
           ]}
         />
       </h1>
       <div className="shopTools">
-        {!trade && (
-          <select
-            aria-label="Category"
-            value={c}
-            onChange={(e) => {
-              filter('All')
-              set(e.target.value === 'All' ? {} : { category: e.target.value })
-            }}
-          >
-            <option value="All">All Categories</option>
-            {categories.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        )}
+        <select
+          aria-label="Category"
+          value={c}
+          onChange={(e) => {
+            filter('All')
+            set(e.target.value === 'All' ? {} : { category: e.target.value })
+          }}
+        >
+          <option value="All">All Categories</option>
+          {categories.map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
         <select aria-label="Finish or style" value={active} onChange={(e) => filter(e.target.value)}>
           <option value="All">Finish / Style</option>
           {options.map((x) => (
@@ -124,31 +120,27 @@ export function Shop({ trade = false }) {
           <button onClick={() => pair([])}>Clear</button>
         </div>
       )}
-      {trade && <Film label="Driver technology" src={film(177)} />}
     </section>
   )
 }
 function Specification({ p }) {
   const { saved, favourite, compareItem, compare, open, ask } = useStudio(),
     [index, select] = useState(0)
-  const savedHere = saved.includes(p.id),
-    decorative = p.category !== 'Commercial'
+  const savedHere = saved.includes(p.id)
   const specs = {
     SKU: p.sku,
-    ...(decorative
-      ? {
-          Dimensions: p.dimensions,
-          Finish: p.finish,
-          'Bulb / Wattage': p.wattage,
-          'Suggested Room': pairings[p.category],
-        }
-      : {}),
+
+    Dimensions: p.dimensions,
+    Finish: p.finish,
+    'Bulb / Wattage': p.wattage,
+    'Suggested Room': pairings[p.category],
+
     ...p.specs,
   }
   return (
     <div className="details sheet">
       <div>
-        {index === 0 && decorative ? (
+        {index === 0 ? (
           <Atmosphere p={p} hero />
         ) : (
           <img className="detailPhoto" key={index} src={asset(p.images[index])} alt={p.name} />
@@ -228,7 +220,7 @@ export function Product() {
   if (!p) return <div className="min-h-screen" />
   return (
     <section className="wrap section">
-      <Link className="under mb-8" to={p.category === 'Commercial' ? '/commercial' : '/shop'}>
+      <Link className="under mb-8" to="/shop">
         ← Back To Lighting
       </Link>
       <Specification key={id} p={p} />
@@ -241,9 +233,7 @@ export function Product() {
         </h2>
         <div className="cards">
           {all
-            .filter(
-              (x) => x.id !== id && (x.category === 'Commercial') === (p.category === 'Commercial'),
-            )
+            .filter((x) => x.id !== id)
             .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
             .slice(0, 4)
             .map((x) => (
@@ -260,7 +250,7 @@ export function About() {
     <>
       <section className="wrap section split story">
         <div>
-          <small className="eyebrow">01 / Mumbai & Surat · Since 2012</small>
+          <small className="eyebrow">01 / Mumbai & Surat · Est. 2005</small>
           <h1>
             <Lines
               lines={[

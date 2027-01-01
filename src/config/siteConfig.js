@@ -1,4 +1,3 @@
-export const COMMERCIAL_SITE_URL = import.meta.env.VITE_COMMERCIAL_SITE_URL || '/commercial'
 export const GOOGLE_REVIEWS_URL =
   'https://www.google.com/maps/search/?api=1&query=FL+Lights+Co+Gleamlux&query_place_id=ChIJAQCQZiHO5zsRD_DIvujCSUs'
 export const asset = (path) => (/^https?:/.test(path) ? path : import.meta.env.BASE_URL + path)

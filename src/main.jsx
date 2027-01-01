@@ -52,14 +52,21 @@ function App() {
   return (
     <div className={lux ? 'atelier' : ''}>
       {!lux && <Header />}
-      <main>
+      <main
+        onLoadCapture={
+          lux
+            ? undefined
+            : (e) => {
+                if (e.target.tagName === 'IMG') e.target.classList.add('loaded')
+              }
+        }
+      >
         <Suspense
           fallback={<div className={lux ? 'min-h-screen bg-[#12100f]' : 'min-h-screen bg-[#f5f2ec]'} />}
         >
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/shop" element={<Shop />} />
-            <Route path="/commercial" element={<Shop trade />} />
             <Route path="/product/:id" element={<Product />} />
             <Route path="/gleamlux" element={<Gleamlux />} />
             <Route path="/customisation" element={<Studio full />} />

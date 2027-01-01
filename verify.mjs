@@ -1,11 +1,10 @@
 import { gleamluxConfig } from './src/data/gleamluxConfig.js'
 import fs from 'node:fs'
 import { products } from './src/data/products.js'
-import { commercial } from './src/data/commercial.js'
 import { gleamlux } from './src/data/gleamlux.js'
 import { siteContent } from './src/data/siteContent.js'
 import assert from 'node:assert/strict'
-const all = [...products, ...commercial],
+const all = products,
   ids = new Set(all.map((p) => p.id))
 assert.equal(ids.size, all.length)
 for (const p of all)

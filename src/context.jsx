@@ -2,14 +2,14 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { asFixture, getSiteContent, getProducts, getGleamluxProducts } from './services/catalogService'
 const Studio = createContext(null)
 export const useStudio = () => useContext(Studio)
-export const searchFor = (items, q) =>
-  items.filter((p) =>
-    q
-      .toLowerCase()
-      .trim()
-      .split(/\s+/)
-      .every((w) => (p.name + ' ' + p.sku + ' ' + p.category + ' ' + p.type).toLowerCase().includes(w)),
-  )
+const compact = (value) => value.toLowerCase().replace(/[^a-z0-9]/g, '')
+export function searchFor(items, q) {
+  const words = q.toLowerCase().trim().split(/\s+/)
+  return items.filter((p) => {
+    const text = [p.name, p.sku, p.category, p.type, p.brand].join(' ').toLowerCase()
+    return words.every((w) => text.includes(w) || (compact(w) && compact(p.sku).includes(compact(w))))
+  })
+}
 export function Provider({ children }) {
   const [data, set] = useState(),
     [panel, open] = useState(null),
@@ -24,11 +24,12 @@ export function Provider({ children }) {
   })
   const [compare, pair] = useState([])
   useEffect(() => {
-    Promise.all([getProducts(), getProducts('commercial'), getGleamluxProducts(), getSiteContent()])
-      .then(([products, commercial, rows, site]) => {
+    Promise.all([getProducts(), getGleamluxProducts(), getSiteContent()])
+      .then(([products, rows, site]) => {
         const lux = rows.map(asFixture)
-        const all = [...new Map([...products, ...commercial, ...lux].map((p) => [p.id, p])).values()]
-        set({ products, commercial, lux, site, all })
+        const all = [...new Map([...products, ...lux].map((p) => [p.id, p])).values()]
+        save((list) => list.filter((id) => all.some((item) => item.id === id)))
+        set({ products, lux, site, all })
       })
       .catch(() => fail(true))
   }, [])

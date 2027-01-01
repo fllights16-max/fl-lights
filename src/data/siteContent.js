@@ -141,5 +141,5 @@ export const siteContent = {
   email: 'fllights16@gmail.com',
   featured: ['product-16495', 'product-16485', 'product-16491', 'product-16487'],
   about:
-    'From our showrooms in Mumbai and Surat, we help homeowners and design professionals select decorative and commercial lighting.',
+    'Since 2005, FL Lights has helped homeowners and designers choose decorative lighting. Our Mumbai and Surat showrooms bring together everyday fixtures and the Gleamlux luxury collection.',
 }

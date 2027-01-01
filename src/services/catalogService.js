@@ -1,14 +1,13 @@
 import { gleamluxConfig } from '../data/gleamluxConfig.js'
 import { products } from '../data/products.js'
-import { commercial } from '../data/commercial.js'
 import { gleamlux } from '../data/gleamlux.js'
 import { siteContent } from '../data/siteContent.js'
 
-export async function getProducts(collection = 'decorative') {
-  return collection === 'commercial' ? commercial : products
+export async function getProducts() {
+  return products
 }
 export async function getProductById(id, collection) {
-  const items = collection ?? [...(await getGleamluxProducts()), ...products, ...commercial]
+  const items = collection ?? [...(await getGleamluxProducts()), ...products]
   const item = items.find((p) => p.id === id)
   return item?.brand === 'gleamlux' ? asFixture(item) : (item ?? null)
 }

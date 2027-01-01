@@ -1,8 +1,9 @@
+import { motion, useScroll } from 'motion/react'
 import { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, Search, Heart, Columns2, ChevronDown, Menu, Sparkles } from 'lucide-react'
 import { useStudio } from '../context'
-import { image, asset, categories, COMMERCIAL_SITE_URL } from '../config/siteConfig'
+import { image, asset, categories } from '../config/siteConfig'
 function House({ compact = false, mobile = false }) {
   return (
     <div className={compact ? 'house compactLux' : 'house'}>
@@ -36,17 +37,18 @@ export function Links({ mobile = false }) {
       document.removeEventListener('keydown', close)
     }
   }, [])
-  const label = (
-    <>
-      Commercial <ArrowUpRight size={14} />
-    </>
-  )
+  const [preview, select] = useState(categories[0])
+  const picks = categories.map((c) => products.find((p) => p.category === c)).filter(Boolean)
+  const chosen = picks.find((p) => p.category === preview) || picks[0]
   return (
     <nav className={mobile ? 'mobileNav' : 'nav'}>
       <div
         ref={ref}
         className="shopNav"
         onMouseEnter={() => !mobile && matchMedia('(hover:hover)').matches && show(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) show(false)
+        }}
         onMouseLeave={() => show(false)}
         onClick={(e) => {
           if (e.target.closest('a')) show(false)
@@ -60,31 +62,49 @@ export function Links({ mobile = false }) {
         )}
         {(menu || mobile) && (
           <div className="mega">
-            {categories.map((c) => (
-              <Link key={c} to={'/shop?category=' + c}>
-                {!mobile && (
-                  <img
-                    src={asset(
-                      products.find((p) => p.category === c)?.images[0] || 'assets/images/38.jpg',
-                    )}
-                    alt=""
-                  />
-                )}
-                {c}
+            <div className="menuList">
+              {picks.map(({ category: c }) => (
+                <Link
+                  key={c}
+                  to={'/shop?category=' + c}
+                  onMouseEnter={() => select(c)}
+                  onFocus={() => select(c)}
+                  data-active={preview === c}
+                >
+                  {{
+                    Wall: 'Wall Lights',
+                    Floor: 'Floor Lamps',
+                    Table: 'Table Lamps',
+                    Ceiling: 'Ceiling Lights',
+                  }[c] || c}
+                  {!mobile && <ArrowUpRight size={17} />}
+                </Link>
+              ))}
+            </div>
+            {!mobile && chosen && (
+              <Link className="menuPreview" to={'/product/' + chosen.id}>
+                <div>
+                  {picks.map((p) => (
+                    <img
+                      key={p.id}
+                      alt=""
+                      src={asset(p.images[0])}
+                      data-category={p.category}
+                      aria-hidden={chosen.id !== p.id}
+                      onLoad={(e) => e.currentTarget.classList.add('loaded')}
+                    />
+                  ))}
+                </div>
+                <span>
+                  {chosen.name} <ArrowUpRight size={16} />
+                </span>
               </Link>
-            ))}
+            )}
           </div>
         )}
       </div>
       <Link to="/customisation">Customisation</Link>
       <Link to="/architects">Architects & Designers</Link>
-      {COMMERCIAL_SITE_URL.startsWith('/') ? (
-        <Link to={COMMERCIAL_SITE_URL}>{label}</Link>
-      ) : (
-        <a href={COMMERCIAL_SITE_URL} target="_blank" rel="noopener">
-          {label}
-        </a>
-      )}
       <Link to="/about">About</Link>
       <House mobile={mobile} />
       {mobile && <Link to="/contact">Contact Us</Link>}
@@ -92,6 +112,7 @@ export function Links({ mobile = false }) {
   )
 }
 export function Header() {
+  const { scrollYProgress } = useScroll()
   const [small, set] = useState(false),
     { open, saved, compare, site } = useStudio()
   useEffect(() => {
@@ -102,6 +123,7 @@ export function Header() {
   }, [])
   return (
     <>
+      <motion.div aria-hidden="true" className="scrollLine" style={{ scaleX: scrollYProgress }} />
       <div className="ribbon">
         <a href={'tel:+' + site.whatsapp}>{site.phone}</a>
         <Link to="/#stores">
@@ -155,7 +177,7 @@ export function Float() {
           document.querySelectorAll(
             (loc.pathname === '/gleamlux'
               ? ''
-              : 'main .product,main .arches a,main .book,main .compareLine,main .shopTools,main summary,main .galleryFilm,') +
+              : 'main .product,main .arches,main .book,main .compareLine,main .shopTools,main summary,main .galleryFilm,') +
               'main button,main .pill, main .under,main .actions,main .details p,main .sku,main .heroTag,main select, main iframe,main video,main .quickLabel,main .lightControl,main .portalEnter,main .luxCue,main .craftRows,main .book svg,main .chips,main figcaption',
           ),
         )
@@ -223,7 +245,7 @@ export function Footer() {
           <Link to="/" className="display">
             FL Lights
           </Link>
-          <p>Mumbai &amp; Surat · Since 2012</p>
+          <p>Mumbai &amp; Surat · Since 2005</p>
           <a href={'tel:+' + site.whatsapp}>{site.phone}</a>
           <a href={'mailto:' + site.email}>{site.email}</a>
         </div>
@@ -232,7 +254,6 @@ export function Footer() {
           <Link to="/shop">Shop Lighting</Link>
           <Link to="/gleamlux">Gleamlux Luxury Collection</Link>
           <Link to="/#catalogues">Lighting Catalogues</Link>
-          <a href={COMMERCIAL_SITE_URL}>Commercial ↗</a>
         </div>
         <div>
           <small>Studio</small>
@@ -263,7 +284,7 @@ export function Footer() {
         <Link to="/" className="display">
           FL Lights
         </Link>
-        <p>Mumbai & Surat · Since 2012</p>
+        <p>Mumbai & Surat · Since 2005</p>
       </div>
       <div>
         <Link to="/shop">Shop Lighting</Link>

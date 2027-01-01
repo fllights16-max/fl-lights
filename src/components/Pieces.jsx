@@ -139,7 +139,7 @@ export function Detail({ p, quick = false }) {
   return (
     <div className="details">
       <div>
-        {!quick && index === 0 && p.category !== 'Commercial' ? (
+        {!quick && index === 0 ? (
           <Atmosphere p={p} />
         ) : (
           <img className="detailPhoto" src={asset(p.images[index])} alt={p.name} />

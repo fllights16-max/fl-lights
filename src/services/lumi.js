@@ -20,11 +20,6 @@ const examples = [
     'For a bedside, a table lamp is easy to reposition. Wall lights or hanging pendants free up the bedside surface.',
   ],
   [
-    'office office commercial workspace showroom recessed shop store retail studio office spot downlight downlight commercial reception cob work bright',
-    ['Commercial Light'],
-    'For a workspace, compare recessed lights for general coverage with directional fixtures for highlighting a display. Confirm beam angles and cutouts before ordering.',
-  ],
-  [
     'wall wall wall sconce sconces passage hallway corridor staircase stair stairs entry accent mirror wall art artwork picture',
     ['Wall', 'Ceiling'],
     'Wall lights can lead the eye along a passage. A ceiling light adds general light where a wall fitting would project into the walkway.',
@@ -44,11 +39,6 @@ const examples = [
     ['Table', 'Floor'],
     'For reading, place a lamp beside your chair or desk. Check that the shade shields the light source from your eyes.',
   ],
-  [
-    'driver drivers driver smps 12v 12v strip driver power supply ysd',
-    ['YSD Driver'],
-    'These are driver examples. Share your strip voltage, total wattage and dimming requirements with the team before choosing a compatible driver.',
-  ],
 ]
 const tokens = (s) =>
   normalize(s)
@@ -57,11 +47,8 @@ const tokens = (s) =>
 const models = examples.map(([s]) => tokens(s)),
   vocab = new Set(models.flat())
 function classify(s) {
-  const fixture = normalize(s).match(
-    /\b(floor|table|desk|wall|ceiling|hanging|commercial) (?:lights?|lamps?)\b/,
-  )
-  if (fixture)
-    return { floor: 0, table: 7, desk: 7, wall: 4, ceiling: 5, hanging: 1, commercial: 3 }[fixture[1]]
+  const fixture = normalize(s).match(/\b(floor|table|desk|wall|ceiling|hanging) (?:lights?|lamps?)\b/)
+  if (fixture) return { floor: 0, table: 6, desk: 6, wall: 3, ceiling: 4, hanging: 1 }[fixture[1]]
   const words = tokens(s).filter((w) => vocab.has(w))
   if (!words.length) return -1
   const scores = models.map((m) =>
