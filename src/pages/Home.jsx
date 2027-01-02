@@ -185,7 +185,7 @@ function Categories() {
   )
 }
 export function Studio({ full = false }) {
-  const { open } = useStudio(),
+  const { open, site } = useStudio(),
     ref = useRef(),
     [step, set] = useState(0)
   const steps = [
@@ -207,7 +207,7 @@ export function Studio({ full = false }) {
       <section className="studio split">
         <div>
           <Film
-            src={film(155)}
+            src={site.customisationFilm}
             label="From sketch to fixture"
             poster={image('workshop.jpg')}
             videoRef={ref}

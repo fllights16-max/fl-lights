@@ -13,6 +13,7 @@ for (const id of [...siteContent.featured, ...siteContent.hero.map((h) => h.id)]
 const paths = new Set([
   ...all.flatMap((p) => [...p.images, ...p.videos]),
   gleamluxConfig.heroImage,
+  siteContent.customisationFilm,
   ...siteContent.showroomFilms,
   ...siteContent.instagramFeed.map((tile) => tile.image),
   ...gleamlux
