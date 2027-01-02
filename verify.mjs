@@ -14,6 +14,7 @@ const paths = new Set([
   ...all.flatMap((p) => [...p.images, ...p.videos]),
   gleamluxConfig.heroImage,
   siteContent.customisationFilm,
+  siteContent.archivedShopFilm,
   ...siteContent.showroomFilms,
   ...siteContent.instagramFeed.map((tile) => tile.image),
   ...gleamlux
